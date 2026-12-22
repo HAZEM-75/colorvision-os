@@ -22,7 +22,7 @@ async function createUser(db: Client, name: string): Promise<string> {
     `${name}-${id}@users.invalid`,
   ]);
   await db.query(
-    `insert into public.profiles (id, username, display_name_ar) values ($1, $2, 'مستخدم')`,
+    `insert into public.profiles (id, username, display_name_ar, must_change_password) values ($1, $2, 'مستخدم', false)`,
     [id, `${name}-${id}`],
   );
   return id;

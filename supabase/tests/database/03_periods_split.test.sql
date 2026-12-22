@@ -5,7 +5,7 @@ select no_plan();
 create function pg_temp.mk_user(p_id uuid, p_name text) returns void language plpgsql as $$
 begin
   insert into auth.users (id, email) values (p_id, p_name || '@users.invalid');
-  insert into public.profiles (id, username, display_name_ar) values (p_id, p_name, 'مستخدم');
+  insert into public.profiles (id, username, display_name_ar, must_change_password) values (p_id, p_name, 'مستخدم', false);
 end $$;
 select pg_temp.mk_user('00000000-0000-0000-0000-0000000000a1', 'closer');
 select pg_temp.mk_user('00000000-0000-0000-0000-0000000000a3', 'cannot_close');

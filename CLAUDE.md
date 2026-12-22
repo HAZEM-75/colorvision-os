@@ -35,8 +35,14 @@ Internal Arabic-first (RTL) operations and accounting system for a small adverti
 
 - Do only the phase you were given. List anything outside it under "Out of scope" in the handoff.
 - Start with a short plan. If SPEC is ambiguous on accounting, approvals or permissions, stop and ask the owner in Arabic. For anything else choose the simplest option and record it in `docs/DECISIONS.md`.
-- Write the database test before or with the rule it protects.
-- Never weaken, skip or delete a test to get a pass. If something cannot be made to work, say so.
+- Tests (rules from the owner, batch A onward; they replace the per-phase testing rules):
+  - Write automated tests only for money, permissions, approvals, state changes and numbering. No tests for layout or simple CRUD.
+  - While building, run typecheck plus the tests you touched. Run the full `npm run check` once, at the end.
+  - Never weaken, skip or delete an existing test to get a pass. Update one only when a documented owner rule changed its expectation, and say so in the handoff.
+  - If something cannot be made to work, say so.
+- Ask the owner only if a wrong guess would affect accounting, approvals or permissions. Otherwise choose the simplest option and log it in `docs/DECISIONS.md`.
+- Handoff: one page maximum.
+- Migrations: new files only, never edit an applied one (rule 10). Parallel agents use `bash scripts/dblock.sh <command>` around `supabase db reset` and `supabase test db`.
 - Commit in small, working steps.
 - Talk to the owner in Egyptian Arabic. Code, identifiers and comments are in English.
 

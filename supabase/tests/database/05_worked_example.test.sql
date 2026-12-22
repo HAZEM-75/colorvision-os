@@ -19,7 +19,7 @@ create function pg_temp.net_profit() returns bigint language sql as $$
        - coalesce(sum(balance) filter (where account_type = 'expense'), 0) from public.trial_balance $$;
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'viewer@users.invalid');
-insert into public.profiles (id, username, display_name_ar) values ('00000000-0000-0000-0000-0000000000a1', 'viewer', 'مستخدم');
+insert into public.profiles (id, username, display_name_ar, must_change_password) values ('00000000-0000-0000-0000-0000000000a1', 'viewer', 'مستخدم', false);
 insert into public.cash_accounts (id, name) values ('00000000-0000-0000-0000-0000000000c1', 'Main cash');
 insert into public.expense_categories (id, name) values ('00000000-0000-0000-0000-0000000000e1', 'Rent');
 insert into public.partners (id, name, sort_order) values
