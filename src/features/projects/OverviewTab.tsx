@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { rpc, unwrap } from '../../lib/rpc';
-import { errorMessage } from '../../lib/errors';
+import { errorMessage, toAppError } from '../../lib/errors';
 import { formatDate, formatDateTime } from '../../lib/dates';
 import { useAuth } from '../../lib/auth';
 import { useQuery } from '../../lib/useQuery';
@@ -151,10 +151,11 @@ export function OverviewTab({
       {move && move.reason === 'none' && (
         <CompleteDialog
           onClose={() => setMove(null)}
-          onConfirm={async (reason) => {
+          canException={can('project.close_exception')}
+          onConfirm={async (reason, to) => {
             await rpc('set_project_lifecycle', {
               p_project_id: p.id,
-              p_to: move.to,
+              p_to: to,
               p_reason: reason || null,
             });
             toast('تم');
@@ -169,13 +170,36 @@ export function OverviewTab({
 function CompleteDialog({
   onClose,
   onConfirm,
+  canException,
 }: {
   onClose: () => void;
-  onConfirm: (reason: string) => Promise<void>;
+  onConfirm: (reason: string, to: string) => Promise<void>;
+  canException: boolean;
 }) {
   const [reason, setReason] = useState('');
+  const [blocked, setBlocked] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const run = async (to: string) => {
+    if (to !== 'completed' && !reason.trim())
+      return setErr('اكتب السبب عشان تقفل باستثناء');
+    setBusy(true);
+    try {
+      await onConfirm(reason.trim(), to);
+      onClose();
+    } catch (e) {
+      const raw = toAppError(e).raw ?? '';
+      const hint = /not_fully_delivered/.test(raw)
+        ? 'not_fully_delivered'
+        : /not_settled/.test(raw)
+          ? 'not_settled'
+          : null;
+      setBlocked(hint);
+      setErr(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Dialog
       open
@@ -186,22 +210,18 @@ function CompleteDialog({
           <Button variant="secondary" onClick={onClose}>
             إلغاء
           </Button>
-          <Button
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await onConfirm(reason.trim());
-                onClose();
-              } catch (e) {
-                setErr(errorMessage(e));
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
+          <Button disabled={busy} onClick={() => run('completed')}>
             إنهاء
           </Button>
+          {blocked && canException && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => run('closed_with_exception')}
+            >
+              قفل باستثناء
+            </Button>
+          )}
         </>
       }
     >
@@ -211,6 +231,16 @@ function CompleteDialog({
         onChange={setReason}
         error={err}
       />
+      {blocked && (
+        <p role="status" className="text-sm">
+          {blocked === 'not_fully_delivered'
+            ? 'المشروع فيه بنود لسه ما اتسلمتش بالكامل.'
+            : 'في رصيد مفتوح لعميل أو مورد أو مقاول.'}{' '}
+          {canException
+            ? 'لو عايز تقفله برضه، اكتب السبب فوق واختار "قفل باستثناء".'
+            : 'قفل باستثناء محتاج صلاحية مش عندك.'}
+        </p>
+      )}
     </Dialog>
   );
 }

@@ -13,6 +13,8 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { Button } from '../../components/Button';
 import { ConfirmWithReason } from '../../components/ConfirmWithReason';
 import { LoadingState, ErrorState } from '../../components/States';
+import { ReceiptDialog } from '../money-in/ReceiptDialog';
+import { useAuth } from '../../lib/auth';
 import { STATE_LABEL, STATE_TONE, type ClientRow } from './labels';
 
 type Q = {
@@ -38,6 +40,8 @@ export function ClientProfilePage() {
   const nav = useNavigate();
   const toast = useToast();
   const [archiving, setArchiving] = useState(false);
+  const [receipt, setReceipt] = useState(false);
+  const { can } = useAuth();
 
   const client = useQuery(
     () =>
@@ -113,6 +117,19 @@ export function ClientProfilePage() {
               <Button onClick={() => nav(`/quotations/new?client=${id}`)}>
                 عرض سعر جديد
               </Button>
+              {can('finance.post') && (
+                <Button variant="secondary" onClick={() => setReceipt(true)}>
+                  تسجيل إيصال
+                </Button>
+              )}
+              {can('finance.view') && (
+                <Button
+                  variant="secondary"
+                  onClick={() => nav(`/clients/${id}/statement`)}
+                >
+                  كشف الحساب
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 onClick={() => nav(`/clients/${id}/edit`)}
@@ -126,6 +143,13 @@ export function ClientProfilePage() {
           )
         }
       />
+      {receipt && (
+        <ReceiptDialog
+          clientId={id}
+          onClose={() => setReceipt(false)}
+          onDone={() => {}}
+        />
+      )}
       {archived && (
         <div
           role="status"

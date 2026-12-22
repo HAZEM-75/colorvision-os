@@ -13,12 +13,17 @@ import { ContractTab } from './ContractTab';
 import { ChangeOrdersTab } from './ChangeOrdersTab';
 import { ActivityTab } from './ActivityTab';
 import { WorkItemsTab } from '../work-items/WorkItemsTab';
+import { DeliveryTab } from '../money-in/DeliveryTab';
+import { AccountingTab } from '../money-in/AccountingTab';
+import { StateBadges } from '../money-in/StateBadges';
 
 const TABS = [
   { id: 'overview', label: 'نظرة عامة' },
   { id: 'contract', label: 'العقد' },
   { id: 'changes', label: 'أوامر التغيير' },
   { id: 'work', label: 'أوامر الشغل' },
+  { id: 'delivery', label: 'التسليم' },
+  { id: 'accounts', label: 'الحسابات' },
   { id: 'activity', label: 'النشاط' },
 ];
 
@@ -62,9 +67,12 @@ export function ProjectPage() {
         title={p.title}
         subtitle={`${p.project_number} · ${DIVISION_LABEL[p.division] ?? p.division}`}
         actions={
-          <StatusBadge tone={LIFECYCLE_TONE[p.lifecycle] ?? 'neutral'}>
-            {LIFECYCLE_LABEL[p.lifecycle] ?? p.lifecycle}
-          </StatusBadge>
+          <>
+            <StatusBadge tone={LIFECYCLE_TONE[p.lifecycle] ?? 'neutral'}>
+              {LIFECYCLE_LABEL[p.lifecycle] ?? p.lifecycle}
+            </StatusBadge>
+            <StateBadges projectId={p.id} />
+          </>
         }
       />
       <p className="mb-4 text-sm text-muted">
@@ -116,6 +124,12 @@ export function ProjectPage() {
           <ChangeOrdersTab project={p} onChanged={res.reload} />
         )}
         {tab === 'work' && <WorkItemsTab project={p} />}
+        {tab === 'delivery' && (
+          <DeliveryTab project={p} onChanged={res.reload} />
+        )}
+        {tab === 'accounts' && (
+          <AccountingTab project={p} onChanged={res.reload} />
+        )}
         {tab === 'activity' && <ActivityTab projectId={p.id} />}
       </div>
     </>
