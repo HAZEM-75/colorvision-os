@@ -7,6 +7,7 @@ import { DataTable } from '../../components/DataTable';
 import { FilterBar } from '../../components/FilterBar';
 import { Select } from '../../components/Field';
 import { StatusBadge } from '../../components/StatusBadge';
+import { ExportButton } from '../exports/ExportButton';
 import { useLookups } from './lookups';
 import {
   KIND_LABEL,
@@ -49,20 +50,25 @@ export function WorkItemsList({
     return data ?? [];
   }, [projectId]);
 
-  const res = useQuery(async () => {
+  const build = () => {
     let q = supabase
       .from('work_items_list')
       .select('*', { count: 'exact' })
       .order('is_overdue', { ascending: false })
-      .order('due_date', { ascending: true })
-      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+      .order('due_date', { ascending: true });
     if (kind) q = q.eq('kind', kind);
     const p = projectId ?? project;
     if (p) q = q.eq('project_id', p);
     if (state) q = q.eq('state', state);
     if (assignee) q = q.eq('assignee_id', assignee);
     if (overdue) q = q.eq('is_overdue', true);
-    const { data, count, error } = await q;
+    return q;
+  };
+  const res = useQuery(async () => {
+    const { data, count, error } = await build().range(
+      page * PAGE_SIZE,
+      page * PAGE_SIZE + PAGE_SIZE - 1,
+    );
     if (error) throw error;
     return {
       rows: (data ?? []) as unknown as WorkItemRow[],
@@ -119,6 +125,28 @@ export function WorkItemsList({
           ]}
         />
       </FilterBar>
+      <div className="mb-2 flex justify-end">
+        <ExportButton
+          title="أوامر الشغل"
+          build={build}
+          columns={[
+            { key: 'title', header: 'العنوان' },
+            { key: 'kind', header: 'النوع' },
+            { key: 'project_number', header: 'رقم المشروع' },
+            { key: 'project_title', header: 'المشروع' },
+            { key: 'client_name', header: 'العميل' },
+            { key: 'state', header: 'الحالة' },
+            { key: 'assignee_name', header: 'المسؤول' },
+            { key: 'quantity', header: 'الكمية', type: 'number' },
+            { key: 'due_date', header: 'الموعد', type: 'date' },
+          ]}
+          map={(r) => ({
+            ...r,
+            kind: KIND_LABEL[String(r.kind)] ?? r.kind,
+            state: STATE_LABEL[String(r.state)] ?? r.state,
+          })}
+        />
+      </div>
       <DataTable
         columns={[
           {

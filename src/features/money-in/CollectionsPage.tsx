@@ -16,6 +16,7 @@ import { Dialog } from '../../components/Dialog';
 import { DateField, Select } from '../../components/Field';
 import { useWarningFlow } from '../money/warnings';
 import { formatMoney } from '../../lib/money';
+import { ExportButton } from '../exports/ExportButton';
 import { ReceiptDialog, RefundDialog, useClients } from './ReceiptDialog';
 import {
   CHEQUE_LABEL,
@@ -141,7 +142,7 @@ function DocsList({
     setF((o) => ({ ...o, [k]: v }));
     setPage(0);
   };
-  const res = useQuery(async () => {
+  const build = () => {
     let q = supabase
       .from('money_documents')
       .select(
@@ -150,14 +151,19 @@ function DocsList({
       )
       .in('doc_type', f.type ? [f.type] : ['client_receipt', 'client_refund'])
       .order('document_date', { ascending: false })
-      .order('doc_number', { ascending: false })
-      .range(page * PAGE, page * PAGE + PAGE - 1);
+      .order('doc_number', { ascending: false });
     if (f.client) q = q.eq('client_id', f.client);
     if (f.method) q = q.eq('method', f.method);
     if (f.state) q = q.eq('state', f.state);
     if (f.from) q = q.gte('document_date', f.from);
     if (f.to) q = q.lte('document_date', f.to);
-    const { data, count, error } = await q;
+    return q;
+  };
+  const res = useQuery(async () => {
+    const { data, count, error } = await build().range(
+      page * PAGE,
+      page * PAGE + PAGE - 1,
+    );
     if (error) throw error;
     return { rows: (data ?? []) as Doc[], total: count ?? 0 };
   }, [page, f, version]);
@@ -217,6 +223,28 @@ function DocsList({
         <DateField label="من" value={f.from} onChange={set('from')} />
         <DateField label="إلى" value={f.to} onChange={set('to')} />
       </FilterBar>
+      <div className="mb-2 flex justify-end">
+        <ExportButton
+          title="التحصيل"
+          build={build}
+          columns={[
+            { key: 'doc_number', header: 'الرقم' },
+            { key: 'doc_type', header: 'النوع' },
+            { key: 'client', header: 'العميل' },
+            { key: 'document_date', header: 'التاريخ', type: 'date' },
+            { key: 'method', header: 'الطريقة' },
+            { key: 'amount', header: 'المبلغ', type: 'money' },
+            { key: 'state', header: 'الحالة' },
+          ]}
+          map={(r) => ({
+            ...r,
+            doc_type: DOC_LABEL[String(r.doc_type)] ?? r.doc_type,
+            client: names.get(String(r.client_id)) ?? '',
+            method: METHOD_LABEL[String(r.method ?? '')] ?? '',
+            state: r.state === 'reversed' ? 'معكوس' : 'مسجّل',
+          })}
+        />
+      </div>
       <DataTable
         columns={[
           {

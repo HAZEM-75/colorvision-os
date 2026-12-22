@@ -13,6 +13,7 @@ import { type FormKey } from './forms';
 import { DOC_TYPE_AR, METHOD_AR, fm } from './labels';
 import { nameIn, type Lookups } from './lookups';
 import { NewDocButtons, ReverseDialog, WithLookups } from './ui';
+import { ExportButton } from '../exports/ExportButton';
 
 const PAGE = 25;
 const ALL: FormKey[] = [
@@ -44,19 +45,24 @@ export function DocumentsPage() {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
   const [rev, setRev] = useState<{ id: string; label: string } | null>(null);
-  const res = useQuery(async () => {
+  const build = () => {
     let query = supabase
       .from('money_documents')
       .select('*', { count: 'exact' })
       .order('document_date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .range(page * PAGE, page * PAGE + PAGE - 1);
+      .order('created_at', { ascending: false });
     if (type) query = query.eq('doc_type', type);
     if (state) query = query.eq('state', state);
     if (from) query = query.gte('document_date', from);
     if (to) query = query.lte('document_date', to);
     if (q.trim()) query = query.ilike('doc_number', `%${q.trim()}%`);
-    const { data, count, error } = await query;
+    return query;
+  };
+  const res = useQuery(async () => {
+    const { data, count, error } = await build().range(
+      page * PAGE,
+      page * PAGE + PAGE - 1,
+    );
     if (error) throw error;
     return { rows: data ?? [], count: count ?? 0 };
   }, [type, state, from, to, q, page]);
@@ -68,7 +74,31 @@ export function DocumentsPage() {
     <WithLookups>
       {(lk) => (
         <>
-          <PageHeader title="مستندات الفلوس" />
+          <PageHeader
+            title="مستندات الفلوس"
+            actions={
+              <ExportButton
+                title="مستندات الفلوس"
+                build={build}
+                columns={[
+                  { key: 'doc_number', header: 'الرقم' },
+                  { key: 'doc_type', header: 'النوع' },
+                  { key: 'document_date', header: 'التاريخ', type: 'date' },
+                  { key: 'party', header: 'الطرف' },
+                  { key: 'amount', header: 'المبلغ', type: 'money' },
+                  { key: 'method', header: 'الطريقة' },
+                  { key: 'state', header: 'الحالة' },
+                ]}
+                map={(r) => ({
+                  ...r,
+                  doc_type: DOC_TYPE_AR[String(r.doc_type)] ?? r.doc_type,
+                  party: party(r as Record<string, string | null>, lk),
+                  method: METHOD_AR[String(r.method ?? '')] ?? '',
+                  state: r.state === 'reversed' ? 'معكوس' : 'مسجّل',
+                })}
+              />
+            }
+          />
           <div className="mb-4">
             <NewDocButtons keys={ALL} lk={lk} onDone={res.reload} />
           </div>

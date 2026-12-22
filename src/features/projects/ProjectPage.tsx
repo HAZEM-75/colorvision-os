@@ -72,6 +72,12 @@ export function ProjectPage() {
               {LIFECYCLE_LABEL[p.lifecycle] ?? p.lifecycle}
             </StatusBadge>
             <StateBadges projectId={p.id} />
+            <Link
+              className="text-sm font-semibold text-brand underline"
+              to={`/exports?project=${p.id}`}
+            >
+              تقرير Excel
+            </Link>
           </>
         }
       />

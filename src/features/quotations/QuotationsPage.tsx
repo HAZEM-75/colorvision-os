@@ -17,6 +17,7 @@ import {
   STATE_OPTIONS,
   STATE_TONE,
 } from './labels';
+import { ExportButton } from '../exports/ExportButton';
 
 export type QuotationRow = {
   id: string;
@@ -49,7 +50,7 @@ export function QuotationsPage() {
     return () => clearTimeout(t);
   }, [text]);
 
-  const res = useQuery(async () => {
+  const build = () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- rpc names are checked by the contract
     let b = (supabase.rpc as any)(
       'search_quotations',
@@ -58,9 +59,10 @@ export function QuotationsPage() {
     );
     if (state) b = b.eq('state', state);
     if (division) b = b.eq('division', division);
-    const r = await b
-      .order('updated_at', { ascending: false })
-      .range(page * PAGE, page * PAGE + PAGE - 1);
+    return b.order('updated_at', { ascending: false });
+  };
+  const res = useQuery(async () => {
+    const r = await build().range(page * PAGE, page * PAGE + PAGE - 1);
     if (r.error) throw toAppError(r.error);
     return { rows: r.data as QuotationRow[], count: (r.count ?? 0) as number };
   }, [q, state, division, page]);
@@ -71,12 +73,32 @@ export function QuotationsPage() {
       <PageHeader
         title="عروض الأسعار"
         actions={
-          <Link
-            to="/quotations/new"
-            className="inline-flex min-h-10 items-center rounded-ctl bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-hover"
-          >
-            عرض سعر جديد
-          </Link>
+          <>
+            <ExportButton
+              title="عروض الأسعار"
+              build={build}
+              columns={[
+                { key: 'quotation_number', header: 'الرقم' },
+                { key: 'client_name', header: 'العميل' },
+                { key: 'division', header: 'القسم' },
+                { key: 'title', header: 'العنوان' },
+                { key: 'state', header: 'الحالة' },
+                { key: 'total', header: 'الإجمالي', type: 'money' },
+                { key: 'updated_at', header: 'آخر تحديث', type: 'date' },
+              ]}
+              map={(r) => ({
+                ...r,
+                division: DIVISION_LABEL[String(r.division)] ?? r.division,
+                state: STATE_LABEL[String(r.state)] ?? r.state,
+              })}
+            />
+            <Link
+              to="/quotations/new"
+              className="inline-flex min-h-10 items-center rounded-ctl bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-hover"
+            >
+              عرض سعر جديد
+            </Link>
+          </>
         }
       />
       <FilterBar

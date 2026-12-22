@@ -4,6 +4,7 @@ import { formatDate } from '../../lib/dates';
 import { unwrap } from '../../lib/rpc';
 import { supabase } from '../../lib/supabase';
 import { useQuery } from '../../lib/useQuery';
+import { ExportButton } from '../exports/ExportButton';
 import { fm } from './labels';
 import { ListTable, WithLookups } from './ui';
 import { nameIn, type Lookups } from './lookups';
@@ -124,6 +125,29 @@ export function StatementPage() {
           <PageHeader
             title={`كشف حساب: ${nameIn(lk[LISTS[type] ?? 'suppliers'], id)}`}
             subtitle={SIGN[type]}
+            actions={
+              <ExportButton
+                title={`كشف حساب ${nameIn(lk[LISTS[type] ?? 'suppliers'], id)}`}
+                build={() =>
+                  supabase
+                    .from('party_statement')
+                    .select(
+                      'seq,entry_date,entry_number,description,amount,balance',
+                    )
+                    .eq('party_type', type)
+                    .eq('party_id', id)
+                    .order('entry_date')
+                    .order('seq')
+                }
+                columns={[
+                  { key: 'entry_date', header: 'التاريخ', type: 'date' },
+                  { key: 'entry_number', header: 'القيد' },
+                  { key: 'description', header: 'البيان' },
+                  { key: 'amount', header: 'المبلغ', type: 'money' },
+                  { key: 'balance', header: 'الرصيد', type: 'money' },
+                ]}
+              />
+            }
           />
           {type === 'partner' && <PartnerSummary id={id} />}
           <Table type={type} id={id} />

@@ -12,6 +12,7 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { DIVISION_OPTIONS, DIVISION_LABEL } from '../quotations/labels';
 import { LIFECYCLE_LABEL, LIFECYCLE_TONE, type ProjectListRow } from './labels';
 import { normalizeArabic } from './normalize';
+import { ExportButton } from '../exports/ExportButton';
 
 const PAGE_SIZE = 25;
 
@@ -27,12 +28,11 @@ export function ProjectsPage() {
     setPage(0);
   };
 
-  const res = useQuery(async () => {
+  const build = () => {
     let query = supabase
       .from('projects_list')
       .select('*', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+      .order('created_at', { ascending: false });
     const t = normalizeArabic(q)
       .replace(/[%,()_\\]/g, ' ')
       .trim();
@@ -43,7 +43,13 @@ export function ProjectsPage() {
     if (lifecycle) query = query.eq('lifecycle', lifecycle);
     if (division) query = query.eq('division', division);
     if (overdue) query = query.eq('is_overdue', true);
-    const { data, count, error } = await query;
+    return query;
+  };
+  const res = useQuery(async () => {
+    const { data, count, error } = await build().range(
+      page * PAGE_SIZE,
+      page * PAGE_SIZE + PAGE_SIZE - 1,
+    );
     if (error) throw error;
     return {
       rows: (data ?? []) as unknown as ProjectListRow[],
@@ -58,6 +64,26 @@ export function ProjectsPage() {
       <PageHeader
         title="المشاريع"
         subtitle="المشروع بيتعمل من عرض سعر اتقبل."
+        actions={
+          <ExportButton
+            title="المشاريع"
+            build={build}
+            columns={[
+              { key: 'project_number', header: 'الرقم' },
+              { key: 'title', header: 'العنوان' },
+              { key: 'client_name', header: 'العميل' },
+              { key: 'division', header: 'القسم' },
+              { key: 'deadline', header: 'الموعد', type: 'date' },
+              { key: 'lifecycle', header: 'الحالة' },
+              { key: 'current_value', header: 'قيمة العقد', type: 'money' },
+            ]}
+            map={(r) => ({
+              ...r,
+              division: DIVISION_LABEL[String(r.division)] ?? r.division,
+              lifecycle: LIFECYCLE_LABEL[String(r.lifecycle)] ?? r.lifecycle,
+            })}
+          />
+        }
       />
       <FilterBar
         onReset={() => {

@@ -11,6 +11,7 @@ import { errorMessage } from '../../lib/errors';
 import { rpc, unwrap } from '../../lib/rpc';
 import { supabase } from '../../lib/supabase';
 import { useQuery } from '../../lib/useQuery';
+import { ExportButton } from '../exports/ExportButton';
 import { fm } from './labels';
 import { NewDocButtons, ListTable, WithLookups } from './ui';
 
@@ -157,11 +158,39 @@ export function PartiesPage({ kind }: { kind: Kind }) {
           <PageHeader
             title={kind === 'supplier' ? 'الموردين' : 'المقاولين'}
             actions={
-              can('finance.post') && (
-                <Button onClick={() => setEdit(null)}>
-                  {T[kind].one} جديد
-                </Button>
-              )
+              <>
+                <ExportButton
+                  title={kind === 'supplier' ? 'الموردين' : 'المقاولين'}
+                  build={() =>
+                    supabase.from(T[kind].view).select('*').order('name')
+                  }
+                  columns={[
+                    { key: 'name', header: 'الاسم' },
+                    { key: `${kind}_number`, header: 'الرقم' },
+                    { key: 'payable', header: 'المستحق', type: 'money' },
+                    { key: 'advances', header: 'سلف', type: 'money' },
+                    ...(kind === 'contractor'
+                      ? [
+                          {
+                            key: 'retention',
+                            header: 'ضمان محجوز',
+                            type: 'money' as const,
+                          },
+                        ]
+                      : []),
+                    {
+                      key: 'cheques_issued',
+                      header: 'شيكات مصدرة',
+                      type: 'money',
+                    },
+                  ]}
+                />
+                {can('finance.post') && (
+                  <Button onClick={() => setEdit(null)}>
+                    {T[kind].one} جديد
+                  </Button>
+                )}
+              </>
             }
           />
           {kind === 'supplier' && (

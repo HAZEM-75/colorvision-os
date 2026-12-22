@@ -10,6 +10,7 @@ import { TextInput, Select } from '../../components/Field';
 import { StatusBadge } from '../../components/StatusBadge';
 import { Button } from '../../components/Button';
 import type { ClientRow } from './labels';
+import { ExportButton } from '../exports/ExportButton';
 
 const PAGE_SIZE = 25;
 
@@ -19,14 +20,19 @@ export function ClientsPage() {
   const [status, setStatus] = useState('active');
   const [page, setPage] = useState(0);
 
-  const res = useQuery(async () => {
+  const build = () => {
     let query = supabase
       .rpc('search_clients', { p_query: q.trim() || null }, { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+      .order('created_at', { ascending: false });
     if (status === 'active') query = query.is('archived_at', null);
     if (status === 'archived') query = query.not('archived_at', 'is', null);
-    const { data, count, error } = await query;
+    return query;
+  };
+  const res = useQuery(async () => {
+    const { data, count, error } = await build().range(
+      page * PAGE_SIZE,
+      page * PAGE_SIZE + PAGE_SIZE - 1,
+    );
     if (error) throw error;
     return { rows: (data ?? []) as unknown as ClientRow[], count: count ?? 0 };
   }, [q, status, page]);
@@ -36,7 +42,27 @@ export function ClientsPage() {
       <PageHeader
         title="العملاء"
         subtitle="العملاء بيتأرشفوا بس، مبيتمسحوش."
-        actions={<Button onClick={() => nav('/clients/new')}>عميل جديد</Button>}
+        actions={
+          <>
+            <ExportButton
+              title="العملاء"
+              build={build}
+              columns={[
+                { key: 'name', header: 'العميل' },
+                { key: 'client_number', header: 'الرقم' },
+                { key: 'contact_name', header: 'المسؤول' },
+                { key: 'phone', header: 'التليفون' },
+                {
+                  key: 'quotation_count',
+                  header: 'عروض الأسعار',
+                  type: 'number',
+                },
+                { key: 'last_activity_at', header: 'آخر نشاط', type: 'date' },
+              ]}
+            />
+            <Button onClick={() => nav('/clients/new')}>عميل جديد</Button>
+          </>
+        }
       />
       <FilterBar
         onReset={() => {

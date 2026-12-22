@@ -7,6 +7,7 @@ import { formatMoney } from '../../lib/money';
 import { useQuery } from '../../lib/useQuery';
 import { PageHeader } from '../../components/PageHeader';
 import { DataTable } from '../../components/DataTable';
+import { ExportButton } from '../exports/ExportButton';
 import { big } from './shared';
 
 const PAGE = 50;
@@ -30,8 +31,8 @@ export function ClientStatementPage() {
       ),
     [id],
   );
-  const res = useQuery(async () => {
-    const { data, count, error } = await supabase
+  const build = () =>
+    supabase
       .from('party_statement')
       .select(
         'seq,entry_id,entry_date,entry_number,description,amount,balance',
@@ -42,8 +43,12 @@ export function ClientStatementPage() {
       .eq('party_type', 'client')
       .eq('party_id', id)
       .order('entry_date')
-      .order('seq')
-      .range(page * PAGE, page * PAGE + PAGE - 1);
+      .order('seq');
+  const res = useQuery(async () => {
+    const { data, count, error } = await build().range(
+      page * PAGE,
+      page * PAGE + PAGE - 1,
+    );
     if (error) throw error;
     return { rows: (data ?? []) as Row[], total: count ?? 0 };
   }, [id, page]);
@@ -55,9 +60,22 @@ export function ClientStatementPage() {
         title={`كشف حساب ${client.data?.name ?? ''}`}
         subtitle="الرصيد الموجب = العميل مدين للشركة. الشيك اللي لسه ما اتحصّلش محسوب كمدفوع في الكشف."
         actions={
-          <Link className="text-brand underline" to={`/clients/${id}`}>
-            رجوع لصفحة العميل
-          </Link>
+          <>
+            <ExportButton
+              title={`كشف حساب ${client.data?.name ?? ''}`}
+              build={build}
+              columns={[
+                { key: 'entry_date', header: 'التاريخ', type: 'date' },
+                { key: 'entry_number', header: 'القيد' },
+                { key: 'description', header: 'البيان' },
+                { key: 'amount', header: 'المبلغ', type: 'money' },
+                { key: 'balance', header: 'الرصيد', type: 'money' },
+              ]}
+            />
+            <Link className="text-brand underline" to={`/clients/${id}`}>
+              رجوع لصفحة العميل
+            </Link>
+          </>
         }
       />
       <DataTable

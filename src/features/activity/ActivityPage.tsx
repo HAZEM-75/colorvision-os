@@ -4,6 +4,7 @@ import { unwrap } from '../../lib/rpc';
 import { cairoDayStart, formatDateTime } from '../../lib/dates';
 import { useQuery } from '../../lib/useQuery';
 import { PageHeader } from '../../components/PageHeader';
+import { ExportButton } from '../exports/ExportButton';
 import { FilterBar } from '../../components/FilterBar';
 import { DataTable } from '../../components/DataTable';
 import { Dialog } from '../../components/Dialog';
@@ -44,7 +45,7 @@ export function ActivityPage() {
       ),
     [],
   );
-  const q = useQuery(async () => {
+  const build = () => {
     let r = supabase
       .from('activity_log')
       .select('*', { count: 'exact' })
@@ -54,7 +55,10 @@ export function ActivityPage() {
       r = r.ilike('entity', `%${entity.trim().replace(/[%_]/g, '')}%`);
     if (from) r = r.gte('created_at', cairoDayStart(from));
     if (to) r = r.lt('created_at', cairoDayStart(nextDay(to)));
-    const res = await r.range(page * PAGE, page * PAGE + PAGE - 1);
+    return r;
+  };
+  const q = useQuery(async () => {
+    const res = await build().range(page * PAGE, page * PAGE + PAGE - 1);
     if (res.error) throw res.error;
     return { rows: res.data as unknown as Log[], total: res.count ?? 0 };
   }, [actor, entity, from, to, page]);
@@ -71,6 +75,19 @@ export function ActivityPage() {
       <PageHeader
         title="سجل النشاط"
         subtitle="مين عمل إيه ومتى. السجل للقراءة فقط."
+        actions={
+          <ExportButton
+            title="سجل النشاط"
+            build={build}
+            columns={[
+              { key: 'created_at', header: 'الوقت', type: 'datetime' },
+              { key: 'actor_name', header: 'المستخدم' },
+              { key: 'action', header: 'العملية' },
+              { key: 'entity', header: 'النوع' },
+              { key: 'reason', header: 'السبب' },
+            ]}
+          />
+        }
       />
       <FilterBar onReset={reset}>
         <Select
