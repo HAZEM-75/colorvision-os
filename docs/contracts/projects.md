@@ -1,5 +1,7 @@
 # Contract: projects, change orders, templates, search (batch A, part 3)
 
+**Changed by `part0.md` (batch B). Where the two differ, `part0.md` wins.**
+
 Migration: `supabase/migrations/20261223000400_projects.sql`. The basics in `clients-quotations.md` apply here too: money is integer piasters, reads are plain selects for any active user, writes are RPC only, blank text becomes null. `?` = optional.
 
 **No financial status in this batch.** There is no `production_state` or `finance_state`.

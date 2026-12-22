@@ -107,6 +107,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"change_order_lines": {
+                  Row: {
+                    "amount_delta": number,"change_order_id": string,"deliverable_id": string | null,"description": string | null,"expected_cost_delta": number,"id": string,"kind": string,"line_no": number,"new_quantity": number | null,"quantity_delta": number,"unit_price": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_delta": number,"change_order_id": string,"deliverable_id"?: string | null,"description"?: string | null,"expected_cost_delta": number,"id"?: string,"kind": string,"line_no": number,"new_quantity"?: number | null,"quantity_delta"?: number,"unit_price"?: number | null
+                  }
+                  Update: {
+                    "amount_delta"?: number,"change_order_id"?: string,"deliverable_id"?: string | null,"description"?: string | null,"expected_cost_delta"?: number,"id"?: string,"kind"?: string,"line_no"?: number,"new_quantity"?: number | null,"quantity_delta"?: number,"unit_price"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "change_order_lines_change_order_id_fkey"
+      columns: ["change_order_id"]
+isOneToOne: false
+      referencedRelation: "change_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "change_order_lines_deliverable_id_fkey"
+      columns: ["deliverable_id"]
+isOneToOne: false
+      referencedRelation: "project_deliverables"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"change_orders": {
                   Row: {
                     "amount_delta": number,"approval_id": string | null,"change_no": number,"change_number": string,"created_at": string,"created_by": string | null,"decided_at": string | null,"decided_by": string | null,"description": string,"expected_cost_delta": number,"id": string,"project_id": string,"reject_reason": string | null,"state": string
@@ -196,6 +222,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"company_profile": {
+                  Row: {
+                    "address": string | null,"bank_details": string | null,"email": string | null,"id": boolean,"logo_file_id": string | null,"name": string | null,"phone": string | null,"registration_no": string | null,"tax_no": string | null,"terms": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"bank_details"?: string | null,"email"?: string | null,"id"?: boolean,"logo_file_id"?: string | null,"name"?: string | null,"phone"?: string | null,"registration_no"?: string | null,"tax_no"?: string | null,"terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"bank_details"?: string | null,"email"?: string | null,"id"?: boolean,"logo_file_id"?: string | null,"name"?: string | null,"phone"?: string | null,"registration_no"?: string | null,"tax_no"?: string | null,"terms"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"division_rules": {
                   Row: {
@@ -581,6 +621,44 @@ isOneToOne: false
       referencedColumns: ["quotation_id","id"]
     }
                   ]
+                },"project_deliverables": {
+                  Row: {
+                    "change_order_id": string | null,"contract_line_id": string | null,"created_at": string,"deliverable_no": number,"delivered_quantity": number,"description": string,"expected_cost": number,"id": string,"net_value": number,"project_id": string,"quantity": number,"source": string,"unit_label": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "change_order_id"?: string | null,"contract_line_id"?: string | null,"created_at"?: string,"deliverable_no": number,"delivered_quantity"?: number,"description": string,"expected_cost": number,"id"?: string,"net_value": number,"project_id": string,"quantity": number,"source": string,"unit_label"?: string | null
+                  }
+                  Update: {
+                    "change_order_id"?: string | null,"contract_line_id"?: string | null,"created_at"?: string,"deliverable_no"?: number,"delivered_quantity"?: number,"description"?: string,"expected_cost"?: number,"id"?: string,"net_value"?: number,"project_id"?: string,"quantity"?: number,"source"?: string,"unit_label"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_deliverables_change_order_id_fkey"
+      columns: ["change_order_id"]
+isOneToOne: false
+      referencedRelation: "change_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_deliverables_contract_line_id_fkey"
+      columns: ["contract_line_id"]
+isOneToOne: true
+      referencedRelation: "project_contract_lines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects_list"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"projects": {
                   Row: {
                     "client_id": string,"client_requirements": string | null,"coordinator_id": string | null,"created_at": string,"created_by": string | null,"deadline": string | null,"description": string | null,"designer_id": string | null,"division": string,"execution_employee_id": string | null,"id": string,"lifecycle": string,"lifecycle_changed_at": string,"lifecycle_reason": string | null,"notes": string | null,"priority": string,"project_number": string,"quotation_id": string,"technical_specs": string | null,"title": string,"title_search": string | null,"updated_at": string
@@ -918,7 +996,7 @@ isOneToOne: true
                   ]
                 },"quotations_list": {
                   Row: {
-                    "accepted_version_id": string | null,"assigned_to": string | null,"assigned_to_name": string | null,"client_id": string,"client_name": string,"client_name_search": string | null,"client_number": string,"created_at": string,"designer_id": string | null,"designer_name": string | null,"discount_amount": number,"division": string,"expected_cost": number,"expected_margin": number,"id": string,"margin_percent": number | null,"quotation_number": string,"request_date": string,"sent_at": string | null,"state": string,"subtotal": number,"title": string,"total": number,"updated_at": string,"valid_until": string | null,"validity_passed": boolean,"version_id": string,"version_no": number
+                    "accepted_version_id": string | null,"assigned_to": string | null,"assigned_to_name": string | null,"client_id": string,"client_name": string,"client_name_search": string | null,"client_number": string,"created_at": string,"designer_id": string | null,"designer_name": string | null,"discount_amount": number,"division": string,"expected_cost": number,"expected_margin": number,"has_missing_cost": boolean | null,"id": string,"margin_percent": number | null,"quotation_number": string,"request_date": string,"sent_at": string | null,"state": string,"subtotal": number,"title": string,"total": number,"updated_at": string,"valid_until": string | null,"validity_passed": boolean,"version_id": string,"version_no": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -993,7 +1071,7 @@ isOneToOne: false
 { Args: { "p_quotation_id": string }; Returns: string
                            },
 "create_change_order":
-{ Args: { "p_amount_delta": number,"p_description": string,"p_expected_cost_delta": number,"p_project_id": string }; Returns: string
+{ Args: { "p_description": string,"p_lines": Json,"p_project_id": string }; Returns: string
                            },
 "create_client":
 { Args: { "p_address"?: string,"p_category"?: string,"p_contact_name"?: string,"p_email"?: string,"p_first_interaction_on"?: string,"p_name": string,"p_notes"?: string,"p_phone"?: string,"p_phone_alt"?: string }; Returns: string
@@ -1052,7 +1130,7 @@ isOneToOne: false
 { Args: { "p_entry_id": string,"p_reason": string,"p_request_id": string }; Returns: string
                            },
 "save_quotation_draft":
-{ Args: { "p_assigned_to"?: string,"p_client_id": string,"p_client_notes"?: string,"p_description"?: string,"p_designer_id"?: string,"p_discount_fixed"?: number,"p_discount_percent"?: number,"p_division": string,"p_internal_notes"?: string,"p_lines": Json,"p_quotation_id": string,"p_request_date": string,"p_title": string,"p_valid_until"?: string }; Returns: undefined
+{ Args: { "p_assigned_to"?: string,"p_client_id": string,"p_client_notes"?: string,"p_description"?: string,"p_designer_id"?: string,"p_discount_fixed"?: number,"p_discount_percent"?: number,"p_division": string,"p_expected_updated_at": string,"p_internal_notes"?: string,"p_lines": Json,"p_quotation_id": string,"p_request_date": string,"p_title": string,"p_valid_until"?: string }; Returns: undefined
                            },
 "search_clients":
 { Args: { "p_query"?: string }; Returns: {
@@ -1103,6 +1181,7 @@ isOneToOne: false
 "division": string,
 "expected_cost": number,
 "expected_margin": number,
+"has_missing_cost": boolean | null,
 "id": string,
 "margin_percent": number | null,
 "quotation_number": string,
@@ -1126,6 +1205,9 @@ isOneToOne: false
       } },
 "send_quotation":
 { Args: { "p_quotation_id": string,"p_warning_reason"?: string }; Returns: undefined
+                           },
+"set_company_profile":
+{ Args: { "p_address"?: string,"p_bank_details"?: string,"p_email"?: string,"p_logo_file_id"?: string,"p_name"?: string,"p_phone"?: string,"p_registration_no"?: string,"p_tax_no"?: string,"p_terms"?: string }; Returns: undefined
                            },
 "set_division_rules":
 { Args: { "p_division": string,"p_min_charge"?: number,"p_min_margin_percent"?: number,"p_setup_charge"?: number }; Returns: undefined
@@ -1162,6 +1244,9 @@ isOneToOne: false
                            },
 "upsert_partner":
 { Args: { "p_id": string,"p_is_active": boolean,"p_name": string,"p_notes": string,"p_sort_order": number }; Returns: string
+                           },
+"withdraw_quotation":
+{ Args: { "p_quotation_id": string,"p_reason": string }; Returns: undefined
                            }
           }
           Enums: {

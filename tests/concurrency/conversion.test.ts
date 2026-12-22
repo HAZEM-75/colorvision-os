@@ -48,7 +48,8 @@ test('10 simultaneous conversions of one quotation create exactly one project', 
     [client],
   );
   await admin.query(
-    `select public.save_quotation_draft($1, $2, 'execution', 'concurrency test', current_date, $3::jsonb)`,
+    `select public.save_quotation_draft($1, $2, 'execution', 'concurrency test', current_date, $3::jsonb,
+       (select updated_at from public.quotations where id = $1))`,
     [
       quotation,
       client,
@@ -58,7 +59,7 @@ test('10 simultaneous conversions of one quotation create exactly one project', 
           pricing_mode: 'unit',
           quantity: 1,
           unit_price: 100,
-          expected_cost: 0,
+          expected_cost: 1,
         },
       ]),
     ],

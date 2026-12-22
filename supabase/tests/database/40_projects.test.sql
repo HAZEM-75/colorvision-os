@@ -24,12 +24,19 @@ begin
   perform public.save_quotation_draft(v, pg_temp.id(p_client), 'execution', p_title, (now() at time zone 'Africa/Cairo')::date,
     '[{"description":"sign","pricing_mode":"area","quantity":2,"width_m":2.5,"height_m":2,"unit_price":900000,"expected_cost":3000000},
       {"description":"trip","pricing_mode":"unit","quantity":1,"unit_price":1000000,"expected_cost":500000,"is_setup_charge":true}]',
+    (select updated_at from public.quotations where id = v),
     p_discount_percent => 10);
   perform public.send_quotation(v);
 end $$;
 create function pg_temp.lifecycle(p_k text) returns text language sql as $$ select lifecycle from public.projects where id = pg_temp.id(p_k) $$;
 create function pg_temp.contract_values(p_k text) returns bigint[] language sql as $$
   select array[original_value, approved_total, pending_total, current_value] from public.project_contract_value where project_id = pg_temp.id(p_k) $$;
+-- One-line change orders: a new deliverable, and a value change on the first deliverable.
+create function pg_temp.add_line(p_price bigint, p_cost bigint) returns jsonb language sql as $$
+  select jsonb_build_array(jsonb_build_object('kind', 'add', 'description', 'x', 'quantity', 1, 'unit_price', p_price, 'expected_cost', p_cost)) $$;
+create function pg_temp.reprice(p_k text, p_amount bigint, p_cost bigint) returns jsonb language sql as $$
+  select jsonb_build_array(jsonb_build_object('kind', 'adjust', 'deliverable_id', id, 'amount_delta', p_amount, 'expected_cost_delta', p_cost))
+  from public.project_deliverables where project_id = pg_temp.id(p_k) and deliverable_no = 1 $$;
 create function pg_temp.approvals(p_k text) returns bigint language sql as $$
   select count(*) from public.client_approvals where entity_type = 'change_order' and entity_id = pg_temp.id(p_k) $$;
 
@@ -70,17 +77,17 @@ select throws_ok($$delete from public.project_contract_lines$$, '55006', null, '
 select throws_ok($$insert into public.project_contract_lines (project_id, line_no, description, is_setup_charge, pricing_mode, quantity, waste_percent,
     unit_price, expected_cost, billable_quantity, line_total) values (pg_temp.id('p1'), 3, 'x', false, 'unit', 1, 0, 1, 0, 1, 1)$$,
   '55006', null, 'owner: adding a line blocked');
-select throws_ok($$truncate public.project_contract_lines$$, '42501', null, 'owner: truncate blocked');
+select throws_ok($$truncate public.project_contract_lines cascade$$, '42501', null, 'owner: truncate blocked');
 select throws_ok($$update public.projects set client_id = gen_random_uuid()$$, '55006', null, 'owner: project identity blocked');
 select throws_ok($$delete from public.projects$$, '42501', null, 'owner: project delete blocked');
 set local role authenticated;
 
 -- change orders.
 select is(pg_temp.contract_values('p1'), '{9000000,0,0,9000000}'::bigint[], 'no change orders: current equals original');
-insert into ids select 'o1', public.create_change_order(pg_temp.id('p1'), 'extra letter', 500000, 200000);
-insert into ids select 'o2', public.create_change_order(pg_temp.id('p1'), 'smaller sign', -200000, -50000);
-insert into ids select 'o3', public.create_change_order(pg_temp.id('p1'), 'lights', 700000, 300000);
-insert into ids select 'o4', public.create_change_order(pg_temp.id('p1'), 'paint', 30000, 0);
+insert into ids select 'o1', public.create_change_order(pg_temp.id('p1'), 'extra letter', pg_temp.add_line(500000, 200000));
+insert into ids select 'o2', public.create_change_order(pg_temp.id('p1'), 'smaller sign', pg_temp.reprice('p1', -200000, -50000));
+insert into ids select 'o3', public.create_change_order(pg_temp.id('p1'), 'lights', pg_temp.add_line(700000, 300000));
+insert into ids select 'o4', public.create_change_order(pg_temp.id('p1'), 'paint', pg_temp.add_line(30000, 0));
 select results_eq($$select change_number from public.change_orders order by change_no$$, array['CO-1', 'CO-2', 'CO-3', 'CO-4'], 'numbered per project');
 select is(pg_temp.contract_values('p1'), '{9000000,0,1030000,9000000}'::bigint[], 'pending change orders do not count');
 
@@ -101,7 +108,7 @@ select throws_ok($$select public.approve_change_order(pg_temp.id('o3'), 'phone',
 select is(pg_temp.approvals('o3'), 0::bigint, 'and gets no approval record');
 select is(pg_temp.contract_values('p1'), '{9000000,300000,30000,9300000}'::bigint[],
   'approved +500,000 and -200,000 count, rejected and pending do not');
-insert into ids select 'o5', public.create_change_order(pg_temp.id('p1'), 'too much', -9300001, 0);
+insert into ids select 'o5', public.create_change_order(pg_temp.id('p1'), 'too much', pg_temp.reprice('p1', -9300001, 0));
 select throws_like($$select public.approve_change_order(pg_temp.id('o5'), 'phone', 'Ali')$$, 'contract_value_negative%', 'the contract value cannot go below zero');
 reset role;
 select throws_ok($$update public.change_orders set amount_delta = 1 where id = pg_temp.id('o1')$$, '55006', null, 'owner: approved amount blocked');
@@ -119,7 +126,7 @@ select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), 'closed
 select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), 'active', 'x')$$, '55006', null, 'no move to the same state');
 select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), null, 'x')$$, '55006', null, 'nor to nothing');
 select public.set_project_lifecycle(pg_temp.id('p1'), 'completed');
-select throws_like($$select public.create_change_order(pg_temp.id('p1'), 'x', 1, 0)$$, 'project_not_active%', 'no change orders after completion');
+select throws_like($$select public.create_change_order(pg_temp.id('p1'), 'x', pg_temp.add_line(1, 0))$$, 'project_not_active%', 'no change orders after completion');
 select throws_like($$select public.approve_change_order(pg_temp.id('o4'), 'phone', 'Ali')$$, 'project_not_active%', 'nor approvals');
 select lives_ok($$select public.reject_change_order(pg_temp.id('o5'), 'wrong')$$, 'rejecting still works');
 select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), 'cancelled', 'x')$$, '55006', null, 'completed cannot jump to cancelled');

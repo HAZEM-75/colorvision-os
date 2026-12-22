@@ -30,7 +30,7 @@ Every function: verifies the token, loads the caller, refuses inactive callers; 
   - `set_capabilities` `{user_id, capabilities: string[]}` -> `{ok:true}`; same last-holder guard.
   - `update_profile` `{user_id, display_name_ar, phone?}` -> `{ok:true}`.
   - The temporary password is returned once, never logged, never written to any table or audit row.
-- `change-password` POST `{new_password}` (allowed while must_change_password) -> `{ok:true}`; min 10 characters; clears the flag; the client signs in again afterwards.
+- `change-password` POST `{new_password, current_password?}` (`current_password` is required unless must_change_password, see `part0.md`) -> `{ok:true}`; min 10 characters; clears the flag; the client signs in again afterwards.
 - Login uses `supabase.auth.signInWithPassword({email: usernameToEmail(username), password})` then `record_login()`. `usernameToEmail` lives in `src/lib/username-email.ts` (pure, no imports) and an identical copy in `supabase/functions/_shared/username-email.ts`; a unit test fails if the two files differ. Format: ASCII-safe local part (lowercased username; non-ASCII characters hex-encoded) @ a non-deliverable `.invalid` domain.
 - `scripts/create-first-account.mjs`: prompts (username, Arabic display name, password typed twice, hidden), reads local service key from `npx supabase status -o json`, creates the first user with all capabilities and must_change_password = true. No defaults anywhere.
 

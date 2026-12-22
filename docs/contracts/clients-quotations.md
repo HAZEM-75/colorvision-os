@@ -1,5 +1,7 @@
 # Contract: clients and quotations (batch A, part 2)
 
+**Changed by `part0.md` (batch B). Where the two differ, `part0.md` wins.**
+
 Migration: `supabase/migrations/20261223000300_clients_quotations.sql`. UI agents code from this file. B1 (projects, search) also uses the last section.
 
 ## Basics

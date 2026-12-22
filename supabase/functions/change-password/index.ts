@@ -8,6 +8,18 @@ import {
   serve,
 } from '../_shared/server.ts';
 
+// Tries a sign-in. The session it may create is dropped at once.
+async function isPassword(email: string, password: string): Promise<boolean> {
+  const probe = publicClient();
+  const { error } = await probe.auth.signInWithPassword({ email, password });
+  if (!error) {
+    await probe.auth.signOut({ scope: 'local' });
+    return true;
+  }
+  if (error.code !== 'invalid_credentials') throw error;
+  return false;
+}
+
 serve('change-password', { manager: false }, async (caller, body) => {
   const password = body.new_password;
   // 72 bytes is the bcrypt limit.
@@ -18,15 +30,17 @@ serve('change-password', { manager: false }, async (caller, body) => {
     throw invalid('new_password: at least 10 characters, at most 72 bytes');
   }
 
-  // Signing in with the new password works only if it equals the current one.
-  // The session it may create is dropped at once.
-  const probe = publicClient();
-  const { error: probeError } = await probe.auth.signInWithPassword({ email: caller.email, password });
-  if (!probeError) {
-    await probe.auth.signOut({ scope: 'local' });
+  // A temporary password was just typed at sign-in, so it is not asked for again.
+  if (!caller.mustChangePassword) {
+    const current = body.current_password;
+    if (typeof current !== 'string' || !current) throw invalid('current_password is required');
+    if (!(await isPassword(caller.email, current))) {
+      throw new HttpError(400, 'current_password_wrong', 'the current password is wrong');
+    }
+  }
+  if (await isPassword(caller.email, password)) {
     throw invalid('the new password must differ from the current one');
   }
-  if (probeError.code !== 'invalid_credentials') throw probeError;
 
   await asCaller(caller, async (tx) => {
     const active = await tx`select 1 from public.profiles

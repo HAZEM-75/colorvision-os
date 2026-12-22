@@ -17,7 +17,7 @@ create function pg_temp.state(p_k text) returns text language sql as $$
 -- Saves the draft of quotation p_k with the given lines and discount.
 create function pg_temp.save(p_k text, p_lines jsonb, p_percent numeric default null, p_fixed bigint default null) returns void
 language sql as $$
-  select public.save_quotation_draft(q.id, q.client_id, q.division, 'Sign', q.request_date, p_lines,
+  select public.save_quotation_draft(q.id, q.client_id, q.division, 'Sign', q.request_date, p_lines, q.updated_at,
     p_discount_percent => p_percent, p_discount_fixed => p_fixed)
   from public.quotations q where q.id = pg_temp.id(p_k) $$;
 create function pg_temp.line(p_price bigint, p_cost bigint default 0, p_extra jsonb default '{}') returns jsonb language sql as $$
@@ -124,7 +124,7 @@ select throws_ok($$select public.accept_quotation(pg_temp.id('q1'), 'phone', 'Al
 select isnt(public.create_quotation_version(pg_temp.id('q1')), pg_temp.id('v1'), 'a new version is created');
 select results_eq($$select version_no, total, frozen_at is null, warning_reason from public.quotation_versions where id = (pg_temp.latest('q1')).id$$,
   $$values (2, 10000::bigint, true, null::text)$$, 'the copy is version 2, editable, and needs its own reason');
-select pg_temp.save('q1', jsonb_build_array(pg_temp.line(20000, 100), pg_temp.line(1, 0, '{"is_setup_charge":true}')));
+select pg_temp.save('q1', jsonb_build_array(pg_temp.line(20000, 100), pg_temp.line(1, 1, '{"is_setup_charge":true}')));
 select public.send_quotation(pg_temp.id('q1'));
 select is((pg_temp.latest('q1')).total, 20001::bigint, 'version 2 has the new total');
 select is((select total from public.quotation_versions where id = pg_temp.id('v1')), 10000::bigint, 'version 1 keeps its total');
@@ -154,7 +154,7 @@ select throws_ok($$delete from public.quotation_status_history$$, '42501', null,
 set local role authenticated;
 insert into ids select 'q2', public.create_quotation(pg_temp.id('c1'), 'design', 'Logo');
 select throws_like($$select public.send_quotation(pg_temp.id('q2'))$$, 'no_lines%', 'an empty quotation cannot be sent');
-select pg_temp.save('q2', jsonb_build_array(pg_temp.line(100)));
+select pg_temp.save('q2', jsonb_build_array(pg_temp.line(100, 1)));
 select public.archive_client(pg_temp.id('c1'), 'closed down');
 select throws_like($$select public.create_quotation(pg_temp.id('c1'), 'design', 'x')$$, 'client_archived%', 'an archived client gets no new quotation');
 select lives_ok($$select public.send_quotation(pg_temp.id('q2'))$$, 'a running quotation of an archived client continues');

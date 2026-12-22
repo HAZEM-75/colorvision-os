@@ -38,11 +38,11 @@ const json = (status: number, body: unknown) =>
     headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 
-export type Caller = { id: string; email: string };
+export type Caller = { id: string; email: string; mustChangePassword: boolean };
 type Body = Record<string, unknown>;
 
 // Runs work in one transaction. The verified caller is the audit actor (auth.uid()).
-export const asCaller = <T>(caller: Caller, work: (tx: Tx) => Promise<T>) =>
+export const asCaller = <T>(caller: Pick<Caller, 'id'>, work: (tx: Tx) => Promise<T>) =>
   sql.begin(async (tx) => {
     const claims = JSON.stringify({ sub: caller.id, role: 'service_role' });
     await tx`select set_config('request.jwt.claims', ${claims}, true)`;
@@ -73,7 +73,7 @@ async function verifyCaller(req: Request, options: { manager: boolean }): Promis
     }
     if (!row.manager) throw new HttpError(403, 'forbidden', 'users.manage is required');
   }
-  return caller;
+  return { ...caller, mustChangePassword: row.must_change_password };
 }
 
 export function serve(

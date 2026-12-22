@@ -38,7 +38,9 @@ select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     'accept_quotation', 'search_quotations', 'set_division_rules',
     -- batch A, projects
     'convert_quotation_to_project', 'update_project', 'set_project_lifecycle', 'create_change_order', 'approve_change_order',
-    'reject_change_order', 'create_job_template', 'update_job_template', 'archive_job_template', 'global_search'],
+    'reject_change_order', 'create_job_template', 'update_job_template', 'archive_job_template', 'global_search',
+    -- batch B, part 0
+    'withdraw_quotation', 'set_company_profile'],
   'browser role can execute only the intended public functions');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions @> array['security_invoker=true'], false)),

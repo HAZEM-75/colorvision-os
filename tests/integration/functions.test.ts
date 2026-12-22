@@ -245,6 +245,51 @@ test('create, sign in with the temporary password, change it; the password is st
   }
 });
 
+test('change-password asks for the current password unless it is temporary', async () => {
+  const user = await makeUser('changer');
+  const token = await tokenFor(user.username, user.password);
+  const next = randomBytes(12).toString('hex');
+  const wrong = randomBytes(12).toString('hex');
+  const change = (body: object) =>
+    callFn('change-password', token, { new_password: next, ...body });
+
+  for (const missing of [{}, { current_password: '' }, { current_password: 1 }])
+    expect(await change(missing)).toMatchObject({
+      status: 400,
+      body: { ok: false, code: 'validation' },
+    });
+  // The temporary-password path cannot be claimed from the body.
+  expect(await change({ must_change_password: true })).toMatchObject({
+    status: 400,
+    body: { code: 'validation' },
+  });
+  expect(await change({ current_password: wrong })).toMatchObject({
+    status: 400,
+    body: { ok: false, code: 'current_password_wrong' },
+  });
+  expect(
+    await change({
+      current_password: user.password,
+      new_password: user.password,
+    }),
+  ).toMatchObject({ status: 400, body: { code: 'validation' } });
+  // Nothing changed so far and the session survived.
+  expect((await signIn(user.username, next)).status).toBe(400);
+
+  const ok = await change({ current_password: user.password });
+  expect(ok, ok.text).toMatchObject({ status: 200, body: { ok: true } });
+  expect((await signIn(user.username, user.password)).status).toBe(400);
+  await tokenFor(user.username, next);
+
+  const forced = await makeUser('forced', true);
+  const forcedToken = await tokenFor(forced.username, forced.password);
+  const changed = await callFn('change-password', forcedToken, {
+    new_password: next,
+  });
+  expect(changed, changed.text).toMatchObject({ status: 200 });
+  await tokenFor(forced.username, next);
+});
+
 test('the last active users.manage holder cannot be deactivated or lose the capability', async () => {
   const { rows: others } = await db.query(
     `delete from public.user_capabilities

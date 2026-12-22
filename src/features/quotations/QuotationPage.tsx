@@ -781,7 +781,8 @@ function ReadOnlyHeader({
 }
 
 function TotalsPanel({ t, preview }: { t: Totals; preview: boolean }) {
-  const pct = marginPercentText(t.expectedMargin, t.total);
+  const noCost = t.expectedCost <= 0n;
+  const pct = noCost ? null : marginPercentText(t.expectedMargin, t.total);
   const rows: [string, string, boolean?][] = [
     ['إجمالي البنود', formatMoney(t.subtotal)],
     ['الخصم', formatMoney(t.discountAmount)],
@@ -789,21 +790,21 @@ function TotalsPanel({ t, preview }: { t: Totals; preview: boolean }) {
     ['التكلفة المتوقعة', formatMoney(t.expectedCost)],
     [
       'الربح المتوقع',
-      `${formatMoney(t.expectedMargin)}${pct ? ` (${pct}%)` : ''}`,
+      noCost
+        ? 'التكلفة غير مسجلة'
+        : `${formatMoney(t.expectedMargin)}${pct ? ` (${pct}%)` : ''}`,
     ],
   ];
   return (
     <section
-      className="rounded-card border border-line bg-surface p-3"
+      className="max-w-md rounded-card border border-line bg-surface p-3"
       aria-label="الإجماليات"
     >
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-lg font-bold">الإجماليات</h2>
-        <StatusBadge tone={preview ? 'warn' : 'ok'}>
-          {preview ? 'معاينة قبل الحفظ' : 'من الخادم'}
-        </StatusBadge>
+        {preview && <StatusBadge tone="warn">معاينة قبل الحفظ</StatusBadge>}
       </div>
-      <dl className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-1">
         {rows.map(([k, v, strong]) => (
           <div
             key={k}

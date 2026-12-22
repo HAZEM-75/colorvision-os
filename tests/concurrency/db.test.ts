@@ -44,6 +44,14 @@ const asUser = async (c: Client, userId: string) => {
   await c.query('set local role authenticated');
 };
 
+// Same, for a connection that runs several transactions.
+const asUserSession = async (c: Client, userId: string) => {
+  await c.query(`select set_config('request.jwt.claims', $1, false)`, [
+    JSON.stringify({ sub: userId, role: 'authenticated' }),
+  ]);
+  await c.query('set role authenticated');
+};
+
 let admin: Client;
 beforeAll(async () => {
   admin = await connect();
@@ -85,6 +93,25 @@ describe('numbering', () => {
 });
 
 describe('closing a period while posting', () => {
+  test('closing a month waits for a posting into an earlier month that has no row yet', async () => {
+    const user = await createUser(admin, 'early');
+    const [poster, closer] = await Promise.all([connect(), connect()]);
+    await poster.query('begin');
+    await post(poster, '2024-10-10'); // its period row is not visible to the closer
+    await asUserSession(closer, user);
+    const closing = closer
+      .query(`select public.close_period('2024-12-01')`)
+      .then(
+        () => 'closed',
+        (e: Error) => e.message.split(':')[0],
+      );
+    await sleep(300);
+    await poster.query('commit');
+    expect(await closing).toBe('earlier_month_open');
+    // Leave no open month behind for the next tests.
+    await closer.query(`select public.close_period('2024-10-01')`);
+  });
+
   test('15a. close waits for an in-progress posting, and later postings are refused', async () => {
     const user = await createUser(admin, 'closer');
     const [poster, closer, late] = await Promise.all([
