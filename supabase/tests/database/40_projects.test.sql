@@ -125,6 +125,13 @@ select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), 'cancel
 select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), 'closed_with_exception', ' ')$$, '22023', null, 'closing with an exception needs a reason');
 select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), 'active', 'x')$$, '55006', null, 'no move to the same state');
 select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), null, 'x')$$, '55006', null, 'nor to nothing');
+-- Owner rule 7 (2026-12-24): completing needs everything delivered and the money settled.
+select throws_like($$select public.set_project_lifecycle(pg_temp.id('p1'), 'completed')$$, 'not_fully_delivered%', 'not before everything is delivered');
+select public.confirm_delivery(gen_random_uuid(), pg_temp.id('p1'),
+  (select jsonb_agg(jsonb_build_object('deliverable_id', id, 'quantity', quantity)) from public.project_deliverables where project_id = pg_temp.id('p1')), 'Ali');
+select throws_like($$select public.set_project_lifecycle(pg_temp.id('p1'), 'completed')$$, 'not_settled%', 'nor while the client owes');
+select public.post_client_receipt(gen_random_uuid(), jsonb_build_array(jsonb_build_object('project_id', pg_temp.id('p1'), 'amount', 9300000)),
+  'cash', public.upsert_cash_account(null, 'Safe', true));
 select public.set_project_lifecycle(pg_temp.id('p1'), 'completed');
 select throws_like($$select public.create_change_order(pg_temp.id('p1'), 'x', pg_temp.add_line(1, 0))$$, 'project_not_active%', 'no change orders after completion');
 select throws_like($$select public.approve_change_order(pg_temp.id('o4'), 'phone', 'Ali')$$, 'project_not_active%', 'nor approvals');

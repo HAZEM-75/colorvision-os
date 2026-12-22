@@ -219,15 +219,16 @@ cross join lateral (
 -- The filter: without finance.view the ledger is hidden and every project would look settled. Code that runs as the owner sees it all.
 create view public.project_open_balances with (security_invoker = true) as
 with live as (
-  select l.* , e.entry_date, e.created_at from public.journal_lines l join public.journal_entries e on e.id = l.entry_id
+  select l.*, e.entry_date, e.created_at from public.journal_lines l join public.journal_entries e on e.id = l.entry_id
   where l.account_code = '2000' and l.supplier_id is not null and e.reverses_entry_id is null
     and not exists (select 1 from public.journal_entries r where r.reverses_entry_id = e.id)
 ), bills as (
   select l.project_id, l.credit, sum(l.credit) over (partition by l.supplier_id order by l.entry_date, l.created_at, l.id) as running,
-    (select coalesce(sum(x.debit), 0) from live x where x.supplier_id = l.supplier_id) as settled
-  from live l where l.credit > 0
+    sum(l.debit) over (partition by l.supplier_id) as settled
+  from live l
 ), s as (
-  select project_id, sum(least(credit, greatest(running - settled, 0)))::bigint as supplier_open from bills where project_id is not null group by 1
+  select project_id, sum(least(credit, greatest(running - settled, 0)))::bigint as supplier_open from bills
+  where credit > 0 and project_id is not null group by 1
 ), k as (
   select project_id, sum(greatest(payable, 0) + greatest(retention, 0))::bigint as contractor_open, sum(advance)::bigint as contractor_advances
   from (
