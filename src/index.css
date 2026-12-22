@@ -1,1 +1,40 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/cairo/wght.css';
+@import './styles/tokens.css';
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-x: hidden;
+}
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* Latin digits and left-to-right for values like usernames, numbers, codes. */
+.ltr {
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+@media (max-width: 767px) {
+  button,
+  select,
+  input:not([type='checkbox']),
+  textarea {
+    min-height: 44px;
+  }
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

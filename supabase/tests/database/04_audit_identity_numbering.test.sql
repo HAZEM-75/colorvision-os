@@ -26,9 +26,9 @@ select is((select actor_id from public.audit_logs where entity = 'profiles' and 
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-select public.close_period('2027-06-01');
-select public.reopen_period('2027-06-01', 'owner asked');
-select public.close_period('2027-06-01');
+select public.close_period('2025-06-01');
+select public.reopen_period('2025-06-01', 'owner asked');
+select public.close_period('2025-06-01');
 reset role;
 
 select is((select actor_id from public.audit_logs where entity = 'accounting_periods' and action = 'update' order by id limit 1),

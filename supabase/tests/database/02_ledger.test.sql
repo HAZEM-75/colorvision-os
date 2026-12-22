@@ -120,23 +120,25 @@ select throws_ok($$select public.reverse_journal_entry(
 reset role;
 
 -- 8. closed periods.
-select pg_temp.post_now('00000000-0000-0000-0000-0000000000d4', '[{"account":"1200","debit":300},{"account":"3900","credit":300}]', '2027-02-10');
+select pg_temp.post_now('00000000-0000-0000-0000-0000000000d4', '[{"account":"1200","debit":300},{"account":"3900","credit":300}]', '2025-02-10');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-select lives_ok($$select public.close_period('2027-02-17')$$, 'user with periods.close closes February 2027');
+select lives_ok($$select public.close_period('2025-02-17')$$, 'user with periods.close closes February 2025');
 reset role;
-select throws_ok($$select pg_temp.post_now(gen_random_uuid(), '[{"account":"1200","debit":1},{"account":"3900","credit":1}]', '2027-02-11')$$,
+select throws_ok($$select pg_temp.post_now(gen_random_uuid(), '[{"account":"1200","debit":1},{"account":"3900","credit":1}]', '2025-02-11')$$,
   '55006', null, 'posting into a closed period fails');
-select lives_ok($$select pg_temp.post_now(gen_random_uuid(), '[{"account":"1200","debit":1},{"account":"3900","credit":1}]', '2027-03-11')$$,
+select lives_ok($$select pg_temp.post_now(gen_random_uuid(), '[{"account":"1200","debit":1},{"account":"3900","credit":1}]', '2025-03-11')$$,
   'posting into the next open period works');
-select is(pg_temp.post_now('00000000-0000-0000-0000-0000000000d4', '[{"account":"1200","debit":300},{"account":"3900","credit":300}]', '2027-02-10'),
+select is(pg_temp.post_now('00000000-0000-0000-0000-0000000000d4', '[{"account":"1200","debit":300},{"account":"3900","credit":300}]', '2025-02-10'),
   (select id from public.journal_entries where request_id = '00000000-0000-0000-0000-0000000000d4'),
   'replaying a request that was posted before the close still returns the original');
 
 -- the reversal posts to the current open period, so it fails when that period is closed.
+-- close_period refuses a month that has not ended, so the closed state is set here by the table owner.
+select lives_ok($$update public.accounting_periods set state = 'closed', closed_at = now()
+  where period_month = date_trunc('month', now() at time zone 'Africa/Cairo')::date$$, 'current month closed');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-select lives_ok(format($$select public.close_period(%L)$$, (now() at time zone 'Africa/Cairo')::date), 'current month closed');
 select throws_ok($$select public.reverse_journal_entry(
   (select id from public.journal_entries where request_id = '00000000-0000-0000-0000-0000000000d1'),
   'late', gen_random_uuid())$$, '55006', null, 'reversal into a closed current period fails');

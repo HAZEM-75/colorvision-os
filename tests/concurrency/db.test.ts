@@ -94,14 +94,14 @@ describe('closing a period while posting', () => {
     ]);
 
     await poster.query('begin');
-    const { rows } = await post(poster, '2099-01-10'); // holds the period row, not yet committed
+    const { rows } = await post(poster, '2025-01-10'); // holds the period row, not yet committed
     const entryId = rows[0].id as string;
 
     await closer.query('begin');
     await asUser(closer, user);
     let closed = false;
     const closing = closer
-      .query(`select public.close_period('2099-01-01')`)
+      .query(`select public.close_period('2025-01-01')`)
       .then(() => (closed = true));
     await sleep(500);
     expect(closed).toBe(false); // still waiting for the posting transaction
@@ -111,13 +111,13 @@ describe('closing a period while posting', () => {
     await closer.query('commit');
     expect(closed).toBe(true);
 
-    await expect(post(late, '2099-01-20')).rejects.toMatchObject({
+    await expect(post(late, '2025-01-20')).rejects.toMatchObject({
       code: '55006',
     });
 
     const { rows: check } = await admin.query(
       `select count(*)::int as late from public.journal_entries e join public.accounting_periods p on p.id = e.period_id
-       where p.period_month = '2099-01-01' and e.created_at > p.closed_at`,
+       where p.period_month = '2025-01-01' and e.created_at > p.closed_at`,
     );
     expect(check[0].late).toBe(0);
 
@@ -132,7 +132,7 @@ describe('closing a period while posting', () => {
 
   test('15b. 25 racing postings and a close: nothing is added after the close', async () => {
     const user = await createUser(admin, 'racer');
-    for (const month of ['2099-02', '2099-03', '2099-04']) {
+    for (const month of ['2025-02', '2025-03', '2025-04']) {
       const posters = await Promise.all(Array.from({ length: 25 }, connect));
       const closer = await connect();
       let accepted = 0;

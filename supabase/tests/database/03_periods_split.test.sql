@@ -15,32 +15,32 @@ delete from public.user_capabilities
 -- 9. reopening.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-select lives_ok($$select public.close_period('2027-01-01')$$, 'close January');
-select lives_ok($$select public.close_period('2027-02-01')$$, 'close February');
-select lives_ok($$select public.close_period('2027-03-01')$$, 'close March');
-select throws_ok($$select public.close_period('2027-03-15')$$, '55006', null, 'closing a closed period fails');
-select throws_ok($$select public.reopen_period('2027-01-01', 'fix')$$, '55006', null, 'only the latest closed period reopens (January)');
-select throws_ok($$select public.reopen_period('2027-02-01', 'fix')$$, '55006', null, 'only the latest closed period reopens (February)');
-select throws_ok($$select public.reopen_period('2027-03-01', null)$$, '22023', null, 'reopening needs a reason');
-select throws_ok($$select public.reopen_period('2027-03-01', '  ')$$, '22023', null, 'a blank reason is not a reason');
-select throws_ok($$select public.reopen_period('2027-04-01', 'fix')$$, '55006', null, 'an open or unknown period cannot be reopened');
-select lives_ok($$select public.reopen_period('2027-03-01', 'late supplier bill')$$, 'the latest closed period reopens with a reason');
-select is((select state from public.accounting_periods where period_month = '2027-03-01'), 'open', 'March is open again');
-select lives_ok($$select public.reopen_period('2027-02-01', 'second step back')$$, 'February is now the latest closed period');
+select lives_ok($$select public.close_period('2025-01-01')$$, 'close January');
+select lives_ok($$select public.close_period('2025-02-01')$$, 'close February');
+select lives_ok($$select public.close_period('2025-03-01')$$, 'close March');
+select throws_ok($$select public.close_period('2025-03-15')$$, '55006', null, 'closing a closed period fails');
+select throws_ok($$select public.reopen_period('2025-01-01', 'fix')$$, '55006', null, 'only the latest closed period reopens (January)');
+select throws_ok($$select public.reopen_period('2025-02-01', 'fix')$$, '55006', null, 'only the latest closed period reopens (February)');
+select throws_ok($$select public.reopen_period('2025-03-01', null)$$, '22023', null, 'reopening needs a reason');
+select throws_ok($$select public.reopen_period('2025-03-01', '  ')$$, '22023', null, 'a blank reason is not a reason');
+select throws_ok($$select public.reopen_period('2025-04-01', 'fix')$$, '55006', null, 'an open or unknown period cannot be reopened');
+select lives_ok($$select public.reopen_period('2025-03-01', 'late supplier bill')$$, 'the latest closed period reopens with a reason');
+select is((select state from public.accounting_periods where period_month = '2025-03-01'), 'open', 'March is open again');
+select lives_ok($$select public.reopen_period('2025-02-01', 'second step back')$$, 'February is now the latest closed period');
 reset role;
 
-update public.accounting_periods set distribution_finalised = true where period_month = '2027-01-01';
-update public.accounting_periods set state = 'open', closed_at = null where period_month = '2027-02-01';
-update public.accounting_periods set state = 'closed', closed_at = now() where period_month = '2027-01-01';
+update public.accounting_periods set distribution_finalised = true where period_month = '2025-01-01';
+update public.accounting_periods set state = 'open', closed_at = null where period_month = '2025-02-01';
+update public.accounting_periods set state = 'closed', closed_at = now() where period_month = '2025-01-01';
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-select throws_ok($$select public.reopen_period('2027-01-01', 'fix')$$, '55006', null, 'a finalised distribution blocks reopening');
+select throws_ok($$select public.reopen_period('2025-01-01', 'fix')$$, '55006', null, 'a finalised distribution blocks reopening');
 reset role;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}';
-select throws_ok($$select public.close_period('2027-05-01')$$, '42501', null, 'closing needs periods.close');
-select throws_ok($$select public.reopen_period('2027-01-01', 'fix')$$, '42501', null, 'reopening needs periods.close');
+select throws_ok($$select public.close_period('2025-05-01')$$, '42501', null, 'closing needs periods.close');
+select throws_ok($$select public.reopen_period('2025-01-01', 'fix')$$, '42501', null, 'reopening needs periods.close');
 reset role;
 
 -- 10. split_by_shares.

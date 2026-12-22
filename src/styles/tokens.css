@@ -1,0 +1,31 @@
+/* Design tokens: the ONLY place for colours, radii and type.
+   PLACEHOLDER: the company logo and brand colours are not decided yet.
+   To brand the app, change only the --color-brand* values below and drop the logo into src/components/Logo.tsx. */
+@theme {
+  --font-sans: 'Cairo Variable', system-ui, 'Segoe UI', Tahoma, sans-serif;
+
+  /* PLACEHOLDER brand colour: neutral slate, replace with company colour. */
+  --color-brand: #334155;
+  --color-brand-hover: #1e293b;
+  --color-brand-soft: #e2e8f0;
+  --color-on-brand: #ffffff;
+
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-line: #d7dbe2;
+  --color-ink: #1b1f27;
+  --color-muted: #5b6472;
+
+  --color-ok: #166534;
+  --color-ok-soft: #dcfce7;
+  --color-warn: #92400e;
+  --color-warn-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-info: #1d4ed8;
+  --color-info-soft: #dbeafe;
+  --color-focus: #2563eb;
+
+  --radius-ctl: 0.5rem;
+  --radius-card: 0.75rem;
+}
