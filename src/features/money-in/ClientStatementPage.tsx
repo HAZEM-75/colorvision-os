@@ -11,6 +11,7 @@ import { big } from './shared';
 
 const PAGE = 50;
 type Row = {
+  seq: number;
   entry_id: string;
   entry_date: string;
   entry_number: string;
@@ -32,9 +33,12 @@ export function ClientStatementPage() {
   const res = useQuery(async () => {
     const { data, count, error } = await supabase
       .from('party_statement')
-      .select('entry_id,entry_date,entry_number,description,amount,balance', {
-        count: 'exact',
-      })
+      .select(
+        'seq,entry_id,entry_date,entry_number,description,amount,balance',
+        {
+          count: 'exact',
+        },
+      )
       .eq('party_type', 'client')
       .eq('party_id', id)
       .order('entry_date')
@@ -83,7 +87,7 @@ export function ClientStatementPage() {
           },
         ]}
         rows={res.data?.rows ?? []}
-        rowKey={(r) => r.entry_id}
+        rowKey={(r) => String(r.seq)}
         loading={res.loading}
         error={res.error}
         onRetry={res.reload}

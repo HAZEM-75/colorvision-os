@@ -9,6 +9,7 @@ import { ListTable, WithLookups } from './ui';
 import { nameIn, type Lookups } from './lookups';
 
 type Row = {
+  seq: number;
   entry_id: string;
   entry_date: string;
   entry_number: string;
@@ -37,7 +38,7 @@ function useStatement(type: string, id: string) {
         supabase
           .from('party_statement')
           .select(
-            'entry_id,entry_date,entry_number,description,source_type,amount,balance',
+            'seq,entry_id,entry_date,entry_number,description,source_type,amount,balance',
           )
           .eq('party_type', type)
           .eq('party_id', id)
@@ -53,7 +54,7 @@ function Table({ type, id }: { type: string; id: string }) {
   return (
     <ListTable
       rows={q.data ?? []}
-      rowKey={(r) => r.entry_id}
+      rowKey={(r) => String(r.seq)}
       loading={q.loading}
       error={q.error}
       onRetry={q.reload}

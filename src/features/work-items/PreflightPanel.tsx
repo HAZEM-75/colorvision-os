@@ -56,7 +56,10 @@ export function PreflightPanel({
     if (!row.project_id) return [];
     const { data, error } = await supabase
       .from('design_versions')
-      .select('id,version_no,work_items!inner(title,project_id)')
+      // Two foreign keys link these tables, so the join must name one.
+      .select(
+        'id,version_no,work_items!design_versions_work_item_id_fkey!inner(title,project_id)',
+      )
       .eq('work_items.project_id', row.project_id)
       .eq('client_answer', 'approved');
     if (error) throw error;
@@ -146,9 +149,9 @@ export function PreflightPanel({
       {noArt && (
         <TextArea label="سبب عدم الحاجة لتصميم" value={why} onChange={setWhy} />
       )}
-      {err && (
+      {(err || versions.error) && (
         <p role="alert" className="mb-3 text-sm text-danger">
-          {err}
+          {err || versions.error}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

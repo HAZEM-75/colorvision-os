@@ -95,7 +95,7 @@ test('login, client, quotation, send, accept, convert to project', async ({
   await expect(page.getByRole('heading', { name: 'لوحة واجهة' })).toBeVisible();
   await page.getByRole('tab', { name: 'العقد' }).click();
   await expect(page.getByText('عقد مجمّد')).toBeVisible();
-  await expect(page.getByText('طباعة بنر')).toBeVisible();
+  await expect(page.getByText('طباعة بنر').first()).toBeVisible();
   const current = page
     .locator('dt', { hasText: 'القيمة الحالية' })
     .locator('..');

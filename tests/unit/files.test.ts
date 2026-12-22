@@ -43,6 +43,19 @@ describe('upload queue', () => {
     await q.run();
     expect((await q.list())[0]!.status).toBe('confirmed');
   });
+  it('sends items added while a pass is running', async () => {
+    const q = createQueue(fake(), async (i) => {
+      if (i.name !== 'a') return;
+      await q.add(new Blob(['y']), 'photo', 'b');
+      void q.run();
+    });
+    await q.add(new Blob(['x']), 'photo', 'a');
+    await q.run();
+    expect((await q.list()).map((i) => i.status)).toEqual([
+      'confirmed',
+      'confirmed',
+    ]);
+  });
   it('failure backs off, then fails after max attempts; retry resets', async () => {
     let t = 0;
     const q = createQueue(

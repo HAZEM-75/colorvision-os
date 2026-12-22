@@ -91,7 +91,8 @@ export function WorkItemPage() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (res.loading) return <LoadingState />;
+  // Keep the panels mounted while refreshing the same item (photo uploads, unsaved text).
+  if (res.loading && res.data?.item.id !== id) return <LoadingState />;
   if (res.error || !res.data)
     return (
       <ErrorState
@@ -216,7 +217,9 @@ export function WorkItemPage() {
       {item.kind === 'design' && (
         <DesignPanel workItemId={id} onChanged={reload} />
       )}
-      {row.requires_qc && <QcPanel workItemId={id} />}
+      {row.requires_qc && (
+        <QcPanel key={row.state} workItemId={id} onChanged={reload} />
+      )}
 
       {costLines.length > 0 && (
         <section className="mb-6 rounded-card border border-line bg-surface p-4">

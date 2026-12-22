@@ -1,5 +1,5 @@
 /** Quality control of one work item. Contract: docs/contracts/work-qc.md. Every rule is enforced by the database. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { unwrap } from '../../lib/rpc';
 import { errorMessage } from '../../lib/errors';
@@ -135,7 +135,14 @@ function Grid({
   );
 }
 
-export function QcPanel({ workItemId }: { workItemId: string }) {
+export function QcPanel({
+  workItemId,
+  onChanged,
+}: {
+  workItemId: string;
+  /** The work item state moved (submitted, reviewed, approval voided). */
+  onChanged: () => void;
+}) {
   const { me, can } = useAuth();
   const q = useQuery(async () => {
     const [item, cycles, photos, people] = await Promise.all([
@@ -192,7 +199,20 @@ export function QcPanel({ workItemId }: { workItemId: string }) {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (q.loading) return <LoadingState />;
+  // Uploads finish in the background: refresh until every photo of the open round is confirmed.
+  const openCycle = q.data?.cycles.find((c) => c.state === 'open');
+  const uploading = !!q.data?.photos.some(
+    (p) => p.cycle_id === openCycle?.id && p.file_state !== 'confirmed',
+  );
+  const reload = q.reload;
+  useEffect(() => {
+    if (!uploading) return;
+    const t = setInterval(reload, 3000);
+    return () => clearInterval(t);
+  }, [uploading, reload]);
+
+  // Keep the panel mounted while refreshing, so the photo picker keeps its list and status.
+  if (q.loading && !q.data) return <LoadingState />;
   if (q.error || !q.data)
     return (
       <ErrorState message={q.error ?? 'تعذر التحميل'} onRetry={q.reload} />
@@ -222,6 +242,7 @@ export function QcPanel({ workItemId }: { workItemId: string }) {
     try {
       await fn();
       q.reload();
+      onChanged();
     } catch (e) {
       setErr(qcError(e));
     } finally {
@@ -240,6 +261,7 @@ export function QcPanel({ workItemId }: { workItemId: string }) {
       p_label: label || null,
     });
     q.reload();
+    if (item.state === 'approved') onChanged();
   };
   const review = (decision: 'approve' | 'reject') =>
     act(async () => {

@@ -63,6 +63,7 @@ export function createQueue(
   now: () => number = Date.now,
 ) {
   let running = false;
+  let again = false; // run() was called during a pass: items added meanwhile are due now
   const add = async (
     blob: Blob,
     kind: string,
@@ -85,26 +86,32 @@ export function createQueue(
   const list = () => store.all();
   /** One pass over due items. Items stuck in `uploading` (app closed mid-send) are retried. */
   const run = async () => {
-    if (running) return;
+    if (running) {
+      again = true;
+      return;
+    }
     running = true;
     try {
-      for (const it of await store.all()) {
-        if (it.status === 'confirmed' || it.status === 'failed') continue;
-        if (it.nextAt > now()) continue;
-        await store.put({ ...it, status: 'uploading' });
-        try {
-          await send(it);
-          await store.put({ ...it, status: 'confirmed' });
-        } catch {
-          const attempts = it.attempts + 1;
-          await store.put({
-            ...it,
-            attempts,
-            status: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending',
-            nextAt: now() + backoffMs(attempts),
-          });
+      do {
+        again = false;
+        for (const it of await store.all()) {
+          if (it.status === 'confirmed' || it.status === 'failed') continue;
+          if (it.nextAt > now()) continue;
+          await store.put({ ...it, status: 'uploading' });
+          try {
+            await send(it);
+            await store.put({ ...it, status: 'confirmed' });
+          } catch {
+            const attempts = it.attempts + 1;
+            await store.put({
+              ...it,
+              attempts,
+              status: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending',
+              nextAt: now() + backoffMs(attempts),
+            });
+          }
         }
-      }
+      } while (again);
     } finally {
       running = false;
     }
