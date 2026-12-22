@@ -8,3 +8,5 @@ supabase/.branches
 *.log
 .dblock
 tsconfig.tsbuildinfo
+playwright-report
+test-results
