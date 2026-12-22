@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { Button } from '../../components/Button';
 import { Select, TextArea, TextInput } from '../../components/Field';
+import { FileUploader } from '../../components/files/FileUploader';
 import { rpc } from '../../lib/rpc';
 import { errorMessage } from '../../lib/errors';
 import { CHANNEL_OPTIONS } from './labels';
 
-/** Client approval record. No file proof: accept_quotation has no p_proof_file_id yet. */
+/** Client approval record, with an optional proof file. */
 export function ApprovalDialog({
   open,
   quotationId,
@@ -25,6 +26,7 @@ export function ApprovalDialog({
   const [contact, setContact] = useState('');
   const [at, setAt] = useState('');
   const [note, setNote] = useState('');
+  const [proofId, setProofId] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -50,6 +52,7 @@ export function ApprovalDialog({
         p_contact_name: contact.trim(),
         p_approved_at: iso, // null = now, avoids a fast device clock being refused
         p_note: note.trim() || null,
+        p_proof_file_id: proofId,
       });
       onDone();
     } catch (e) {
@@ -106,6 +109,12 @@ export function ApprovalDialog({
             ? 'صلاحية العرض خلصت، لازم تكتب ملاحظة بتوضح ليه لسه بتتسجل الموافقة'
             : undefined
         }
+      />
+      <FileUploader
+        kind="proof"
+        label="إضافة إثبات (صورة أو ملف) اختياري"
+        accept="image/*,application/pdf"
+        onFile={(id) => setProofId(id)}
       />
       {err && (
         <p role="alert" className="text-sm text-danger">

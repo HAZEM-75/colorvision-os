@@ -1,3 +1,4 @@
+import { FileUploader } from '../../components/files/FileUploader';
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { rpc, unwrap } from '../../lib/rpc';
@@ -494,6 +495,7 @@ function ApproveDialog({
   const [contact, setContact] = useState('');
   const [at, setAt] = useState('');
   const [note, setNote] = useState('');
+  const [proofId, setProofId] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -517,6 +519,7 @@ function ApproveDialog({
         p_contact_name: contact.trim(),
         p_approved_at: iso, // null = now
         p_note: note.trim() || null,
+        p_proof_file_id: proofId,
       });
       onDone();
     } catch (e) {
@@ -567,6 +570,12 @@ function ApproveDialog({
         hint="سيبه فاضي لو الموافقة دلوقتي"
       />
       <TextArea label="ملاحظة (اختياري)" value={note} onChange={setNote} />
+      <FileUploader
+        kind="proof"
+        label="إضافة إثبات (صورة أو ملف) اختياري"
+        accept="image/*,application/pdf"
+        onFile={(id) => setProofId(id)}
+      />
       {err && (
         <p role="alert" className="text-sm text-danger">
           {err}

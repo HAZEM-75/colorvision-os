@@ -2839,7 +2839,7 @@ isOneToOne: false
 { Args: { "p_agreement_id": string,"p_amount": number,"p_deduction"?: number,"p_deduction_reason"?: string,"p_description"?: string,"p_document_date"?: string,"p_request_id": string }; Returns: string
                            },
 "accept_quotation":
-{ Args: { "p_approved_at"?: string,"p_channel": string,"p_contact_name": string,"p_note"?: string,"p_quotation_id": string }; Returns: string
+{ Args: { "p_approved_at"?: string,"p_channel": string,"p_contact_name": string,"p_note"?: string,"p_proof_file_id"?: string,"p_quotation_id": string }; Returns: string
                            },
 "add_design_version":
 { Args: { "p_checksum"?: string,"p_external_link"?: string,"p_note"?: string,"p_preview_file_id"?: string,"p_work_item_id": string }; Returns: string
@@ -2857,7 +2857,7 @@ isOneToOne: false
 { Args: { "p_deliverable_id"?: string,"p_project_id": string,"p_template_id": string }; Returns: (string)[]
                            },
 "approve_change_order":
-{ Args: { "p_approved_at"?: string,"p_channel": string,"p_contact_name": string,"p_id": string,"p_note"?: string }; Returns: string
+{ Args: { "p_approved_at"?: string,"p_channel": string,"p_contact_name": string,"p_id": string,"p_note"?: string,"p_proof_file_id"?: string }; Returns: string
                            },
 "archive_client":
 { Args: { "p_client_id": string,"p_reason": string }; Returns: undefined
