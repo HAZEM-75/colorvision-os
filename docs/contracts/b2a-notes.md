@@ -1,0 +1,2 @@
+- Clients: archive errors are pre-checked in UI (client_archived hint is not in shared errors.ts; the generic 55006 text shows).
+- Clients list: filter by archived via .is/.not on search_clients; edit page refuses archived clients.

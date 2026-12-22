@@ -22,6 +22,13 @@ insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1
 insert into public.profiles (id, username, display_name_ar, must_change_password) values ('00000000-0000-0000-0000-0000000000a1', 'viewer', 'مستخدم', false);
 insert into public.cash_accounts (id, name) values ('00000000-0000-0000-0000-0000000000c1', 'Main cash');
 insert into public.expense_categories (id, name) values ('00000000-0000-0000-0000-0000000000e1', 'Rent');
+-- The ledger foreign keys need a real client and project. The guard is off only for this fixture row and is rolled back.
+insert into public.clients (id, client_number, name) values ('00000000-0000-0000-0000-00000000c001', 'C-TEST', 'test');
+insert into public.quotations (id, quotation_number, client_id, division) values ('00000000-0000-0000-0000-000000009001', 'Q-TEST', '00000000-0000-0000-0000-00000000c001', 'execution');
+alter table public.projects disable trigger projects_guard;
+insert into public.projects (id, project_number, client_id, quotation_id, division, title)
+  values ('00000000-0000-0000-0000-00000000f001', 'CV-TEST', '00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-000000009001', 'execution', 'test');
+alter table public.projects enable trigger projects_guard;
 insert into public.partners (id, name, sort_order) values
   ('00000000-0000-0000-0000-0000000000b1', 'Partner 1', 1),
   ('00000000-0000-0000-0000-0000000000b2', 'Partner 2', 2),

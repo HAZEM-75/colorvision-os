@@ -35,7 +35,10 @@ select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     'normalize_arabic', 'normalize_phone', 'create_client', 'update_client', 'archive_client', 'unarchive_client',
     'search_clients', 'create_quotation', 'save_quotation_draft', 'quotation_warnings', 'set_quotation_state',
     'send_quotation', 'request_revision', 'reject_quotation', 'expire_quotation', 'create_quotation_version',
-    'accept_quotation', 'search_quotations', 'set_division_rules'],
+    'accept_quotation', 'search_quotations', 'set_division_rules',
+    -- batch A, projects
+    'convert_quotation_to_project', 'update_project', 'set_project_lifecycle', 'create_change_order', 'approve_change_order',
+    'reject_change_order', 'create_job_template', 'update_job_template', 'archive_job_template', 'global_search'],
   'browser role can execute only the intended public functions');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions @> array['security_invoker=true'], false)),

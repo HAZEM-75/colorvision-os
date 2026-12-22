@@ -24,6 +24,13 @@ delete from public.user_capabilities
   where user_id = '00000000-0000-0000-0000-0000000000a3' and capability = 'finance.reverse';
 insert into public.cash_accounts (id, name) values ('00000000-0000-0000-0000-0000000000c1', 'Main cash');
 insert into public.expense_categories (id, name) values ('00000000-0000-0000-0000-0000000000e1', 'Rent');
+-- The ledger foreign keys need a real client and project. The guard is off only for this fixture row and is rolled back.
+insert into public.clients (id, client_number, name) values ('00000000-0000-0000-0000-00000000c001', 'C-TEST', 'test');
+insert into public.quotations (id, quotation_number, client_id, division) values ('00000000-0000-0000-0000-000000009001', 'Q-TEST', '00000000-0000-0000-0000-00000000c001', 'execution');
+alter table public.projects disable trigger projects_guard;
+insert into public.projects (id, project_number, client_id, quotation_id, division, title)
+  values ('00000000-0000-0000-0000-00000000bb01', 'CV-TEST', '00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-000000009001', 'execution', 'test');
+alter table public.projects enable trigger projects_guard;
 
 -- 3. malformed entries are rejected.
 select throws_like($$select pg_temp.post_now(gen_random_uuid(), '[{"account":"1200","debit":100},{"account":"3900","credit":90}]')$$,
