@@ -4,3 +4,4 @@ docs
 supabase
 package-lock.json
 src/database.types.ts
+CLAUDE.md
