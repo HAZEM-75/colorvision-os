@@ -28,7 +28,14 @@ select is((select count(*) from pg_proc p join pg_namespace n on n.oid = p.prona
   'browser role can execute no internal function');
 select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')$$,
-  array['is_active_user', 'has_capability', 'reverse_journal_entry', 'close_period', 'reopen_period', 'split_by_shares'],
+  array['is_active_user', 'has_capability', 'reverse_journal_entry', 'close_period', 'reopen_period', 'split_by_shares',
+    'get_my_session', 'record_login', 'set_setting', 'upsert_cash_account', 'upsert_expense_category', 'upsert_partner',
+    'add_partner_share_version',
+    -- batch A, clients and quotations
+    'normalize_arabic', 'normalize_phone', 'create_client', 'update_client', 'archive_client', 'unarchive_client',
+    'search_clients', 'create_quotation', 'save_quotation_draft', 'quotation_warnings', 'set_quotation_state',
+    'send_quotation', 'request_revision', 'reject_quotation', 'expire_quotation', 'create_quotation_version',
+    'accept_quotation', 'search_quotations', 'set_division_rules'],
   'browser role can execute only the intended public functions');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions @> array['security_invoker=true'], false)),
