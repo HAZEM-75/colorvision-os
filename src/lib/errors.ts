@@ -22,6 +22,7 @@ const BY_CODE: Record<string, string> = {
   must_change_password: 'لازم تغيّر كلمة المرور الأول',
   last_manager:
     'لازم يفضل مستخدم واحد على الأقل نشط وعنده صلاحية إدارة المستخدمين',
+  current_password_wrong: 'كلمة المرور الحالية غلط',
   validation: 'في بيانات ناقصة أو غير صحيحة',
   network: 'مفيش اتصال بالخادم. اتأكد من النت وجرّب تاني',
 };
@@ -38,9 +39,24 @@ const BY_HINT: [RegExp, string][] = [
     /warning_reason_required/i,
     'في تحذير على السعر، اكتب سبب مكتوب قبل الإرسال',
   ],
-  [/no_lines/i, 'مينفعش تبعت عرض من غير بنود'],
+  [/no_lines/i, 'مينفعش تحفظ من غير بنود'],
   [/discount_exceeds_subtotal/i, 'الخصم أكبر من إجمالي البنود'],
   [/approved_at_future/i, 'وقت الموافقة مينفعش يكون في المستقبل'],
+  [/stale_draft/i, 'حد تاني عدّل المسودة دي. حدّث الصفحة وارجع عدّل'],
+  [
+    /note_required_after_validity/i,
+    'العرض انتهت صلاحيته، لازم تكتب ملاحظة قبل تسجيل الموافقة',
+  ],
+  [/period_closed/i, 'الشهر مقفول، مينفعش تسجيل بتاريخ فيه'],
+  [/lines_invalid/i, 'في بند غير صحيح، راجع البنود'],
+  [
+    /deliverable_below_delivered/i,
+    'الكمية الجديدة أقل من المسلَّم فعلاً أو أقل من صفر',
+  ],
+  [/deliverable_value_negative/i, 'قيمة البند هتبقى بالسالب'],
+  [/contract_value_negative/i, 'قيمة العقد هتبقى بالسالب'],
+  [/client_project_mismatch/i, 'العميل مش متطابق مع المشروع'],
+  [/change_order_lines_one_per_deliverable/i, 'نفس البند مكرر في أمر التغيير'],
   [/already_converted/i, 'عرض السعر ده اتحوّل لمشروع قبل كده'],
   [
     /entry_has_source_document/i,

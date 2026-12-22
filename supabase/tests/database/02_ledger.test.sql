@@ -31,6 +31,8 @@ alter table public.projects disable trigger projects_guard;
 insert into public.projects (id, project_number, client_id, quotation_id, division, title)
   values ('00000000-0000-0000-0000-00000000bb01', 'CV-TEST', '00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-000000009001', 'execution', 'test');
 alter table public.projects enable trigger projects_guard;
+insert into public.suppliers (id, supplier_number, name) values ('00000000-0000-0000-0000-00000000aa01', 'SUP-TEST', 'test');
+insert into public.contractors (id, contractor_number, name) values ('00000000-0000-0000-0000-00000000cc01', 'CON-TEST', 'test');
 
 -- 3. malformed entries are rejected.
 select throws_like($$select pg_temp.post_now(gen_random_uuid(), '[{"account":"1200","debit":100},{"account":"3900","credit":90}]')$$,

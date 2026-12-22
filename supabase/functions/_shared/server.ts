@@ -1,4 +1,4 @@
-// Shared by the account functions: CORS, response shape, clients, caller verification.
+// Shared by all functions: CORS, response shape, clients, caller verification.
 // Never log request bodies, tokens or caught error objects: they can carry passwords.
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import postgres from 'npm:postgres@3.4.7';
@@ -11,7 +11,9 @@ const env = (name: string): string => {
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } };
 const url = env('SUPABASE_URL');
-export const admin = createClient(url, env('SUPABASE_SERVICE_ROLE_KEY'), noSession).auth.admin;
+const service = createClient(url, env('SUPABASE_SERVICE_ROLE_KEY'), noSession);
+export const admin = service.auth.admin;
+export const storage = service.storage;
 // A new client per use: a sign-in must never leave a session behind for the next request.
 export const publicClient = () => createClient(url, env('SUPABASE_ANON_KEY'), noSession);
 

@@ -7,7 +7,6 @@ import { formatDate } from '../../lib/dates';
 import { formatMoney } from '../../lib/money';
 import { Button } from '../../components/Button';
 import { ErrorState, LoadingState } from '../../components/States';
-import { company } from './company';
 import { WhatsAppButton } from './WhatsAppButton';
 
 type Num = number | string;
@@ -48,6 +47,18 @@ type Quote = {
     client_number: string;
   };
 };
+
+type Company = Record<
+  | 'name'
+  | 'phone'
+  | 'email'
+  | 'address'
+  | 'registration_no'
+  | 'tax_no'
+  | 'bank_details'
+  | 'terms',
+  string | null
+>;
 
 const money = (v: Num) => formatMoney(BigInt(String(v)));
 // Decimal strings from the server are shown as given, minus trailing zeros.
@@ -120,7 +131,15 @@ export function QuotationPrintPage() {
         .eq('version_id', v.id)
         .order('line_no'),
     );
-    return { quote, v, lines };
+    const company = await unwrap<Company>(
+      supabase
+        .from('company_profile')
+        .select(
+          'name,phone,email,address,registration_no,tax_no,bank_details,terms',
+        )
+        .single(),
+    );
+    return { quote, v, lines, company };
   }, [id, wanted]);
 
   if (q.loading) return <LoadingState />;
@@ -131,7 +150,16 @@ export function QuotationPrintPage() {
         onRetry={q.reload}
       />
     );
-  const { quote, v, lines } = q.data;
+  const { quote, v, lines, company } = q.data;
+  const contact = [company.address, company.phone, company.email]
+    .filter(Boolean)
+    .join('\n');
+  const registration = [
+    company.registration_no && `السجل التجاري: ${company.registration_no}`,
+    company.tax_no && `الرقم الضريبي: ${company.tax_no}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
   const c = quote.clients;
   const draft = !v.frozen_at;
   const discount = BigInt(String(v.discount_amount));
@@ -183,26 +211,19 @@ export function QuotationPrintPage() {
         <header className="mb-5 grid grid-cols-[1fr_auto] items-start gap-4 border-b-2 border-black pb-3">
           <div>
             <h1 className="mb-1 text-2xl font-black">
-              {company.name.trim() || '[اسم الشركة]'}
+              {company.name?.trim() || '[اسم الشركة]'}
             </h1>
-            <Filled value={company.contact} label="بيانات التواصل" />
+            <Filled value={contact} label="بيانات التواصل" />
             <div className="mt-2">
               <Filled
-                value={company.registration}
+                value={registration}
                 label="السجل التجاري / الرقم الضريبي"
               />
             </div>
           </div>
           <div className="w-32">
-            {company.logoUrl ? (
-              <img
-                src={company.logoUrl}
-                alt=""
-                className="max-h-24 w-full object-contain"
-              />
-            ) : (
-              <Placeholder label="مكان الشعار" tall />
-            )}
+            {/* Logo upload comes later: always the placeholder for now. */}
+            <Placeholder label="مكان الشعار" tall />
           </div>
         </header>
 
@@ -342,12 +363,15 @@ export function QuotationPrintPage() {
 
         <section className="qp-keep mb-4">
           <h3 className="mb-1 font-bold">الشروط والأحكام</h3>
-          <Filled value={company.terms} label="الشروط والأحكام" tall />
+          <Filled value={company.terms ?? ''} label="الشروط والأحكام" tall />
         </section>
 
         <section className="qp-keep mb-4">
           <h3 className="mb-1 font-bold">بيانات الدفع</h3>
-          <Filled value={company.bank} label="بيانات الحساب البنكي" />
+          <Filled
+            value={company.bank_details ?? ''}
+            label="بيانات الحساب البنكي"
+          />
         </section>
 
         <section className="qp-keep mt-8 grid grid-cols-2 gap-8">

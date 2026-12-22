@@ -139,7 +139,7 @@ function QuotationView({
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
   const [dlg, setDlg] = useState<
-    '' | 'send' | 'accept' | 'revision' | 'reject' | 'expire'
+    '' | 'send' | 'accept' | 'revision' | 'reject' | 'expire' | 'withdraw'
   >('');
   const [sendReason, setSendReason] = useState('');
   const dirty = editable && JSON.stringify(draft) !== JSON.stringify(initial);
@@ -192,6 +192,7 @@ function QuotationView({
     return quiet(
       () =>
         rpc('save_quotation_draft', {
+          p_expected_updated_at: q.updated_at,
           p_quotation_id: q.id,
           p_client_id: q.client_id,
           p_division: draft.division,
@@ -444,7 +445,13 @@ function QuotationView({
             <LinesView lines={lines} />
           )}
 
-          <TotalsPanel t={shown} preview={dirty} />
+          <TotalsPanel
+            t={shown}
+            preview={dirty}
+            missingCost={draft.lines.some(
+              (l) => !l.cost.trim() || /^[0.,\s]*$/.test(l.cost),
+            )}
+          />
 
           {editable && (
             <div className="my-3 flex flex-wrap items-center gap-2">
@@ -599,7 +606,18 @@ function QuotationView({
                   </Button>
                 </>
               )}
-              {st === 'accepted' && <ConvertSlot quotationId={q.id} />}
+              {st === 'accepted' && (
+                <>
+                  <ConvertSlot quotationId={q.id} />
+                  <Button
+                    variant="danger"
+                    disabled={busy}
+                    onClick={() => setDlg('withdraw')}
+                  >
+                    سحب العميل للعرض
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </>
@@ -657,12 +675,31 @@ function QuotationView({
       <ApprovalDialog
         open={dlg === 'accept'}
         quotationId={q.id}
+        validityPassed={q.validity_passed === true}
         onClose={() => setDlg('')}
         onDone={() => {
           setDlg('');
           toast('اتسجلت موافقة العميل');
           reload();
         }}
+      />
+      <ConfirmWithReason
+        open={dlg === 'withdraw'}
+        title="سحب العميل للعرض"
+        description="العميل سحب العرض بعد الموافقة. الحالة نهائية وسجل الموافقة يفضل ظاهر. اكتب السبب."
+        confirmLabel="تسجيل السحب"
+        danger
+        onClose={() => setDlg('')}
+        onConfirm={(reason) =>
+          act(
+            () =>
+              rpc('withdraw_quotation', {
+                p_quotation_id: q.id,
+                p_reason: reason,
+              }),
+            'اتسجل سحب العرض',
+          )
+        }
       />
       <ConfirmWithReason
         open={dlg === 'revision'}
@@ -780,8 +817,16 @@ function ReadOnlyHeader({
   );
 }
 
-function TotalsPanel({ t, preview }: { t: Totals; preview: boolean }) {
-  const noCost = t.expectedCost <= 0n;
+function TotalsPanel({
+  t,
+  preview,
+  missingCost,
+}: {
+  t: Totals;
+  preview: boolean;
+  missingCost: boolean;
+}) {
+  const noCost = t.expectedCost <= 0n || missingCost;
   const pct = noCost ? null : marginPercentText(t.expectedMargin, t.total);
   const rows: [string, string, boolean?][] = [
     ['إجمالي البنود', formatMoney(t.subtotal)],

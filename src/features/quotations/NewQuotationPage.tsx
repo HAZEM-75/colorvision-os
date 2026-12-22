@@ -68,7 +68,11 @@ export function NewQuotationPage() {
         p_division: division,
         p_title: title.trim(),
       });
+      const row = await unwrap<{ updated_at: string }>(
+        supabase.from('quotations').select('updated_at').eq('id', id).single(),
+      );
       await rpc('save_quotation_draft', {
+        p_expected_updated_at: row.updated_at,
         p_quotation_id: id,
         p_client_id: client.id,
         p_division: division,

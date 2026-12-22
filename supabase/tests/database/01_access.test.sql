@@ -40,7 +40,16 @@ select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     'convert_quotation_to_project', 'update_project', 'set_project_lifecycle', 'create_change_order', 'approve_change_order',
     'reject_change_order', 'create_job_template', 'update_job_template', 'archive_job_template', 'global_search',
     -- batch B, part 0
-    'withdraw_quotation', 'set_company_profile'],
+    'withdraw_quotation', 'set_company_profile',
+    -- batch B, files, work and quality control
+    'create_work_item', 'update_work_item', 'set_work_item_spec', 'confirm_preflight', 'set_work_item_state',
+    'record_printing_quantities', 'set_site_checklist', 'apply_job_template', 'add_design_version', 'record_design_sent',
+    'record_design_answer', 'add_qc_photo', 'remove_qc_photo', 'assign_reviewer', 'submit_for_review', 'review_qc',
+    -- batch B, money documents
+    'upsert_supplier', 'upsert_contractor', 'create_contractor_agreement', 'cancel_contractor_agreement', 'post_client_receipt',
+    'post_client_refund', 'post_supplier_bill', 'post_payment', 'post_advance', 'apply_advance', 'accept_contractor_work',
+    'release_retention', 'give_custody', 'settle_custody', 'post_expense', 'post_other_income', 'post_partner_capital',
+    'post_partner_withdrawal', 'transfer_cash', 'reverse_money_document', 'bounce_cheque', 'clear_cheque', 'undo_cheque_clearance'],
   'browser role can execute only the intended public functions');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions @> array['security_invoker=true'], false)),

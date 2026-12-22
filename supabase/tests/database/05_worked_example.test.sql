@@ -29,6 +29,7 @@ alter table public.projects disable trigger projects_guard;
 insert into public.projects (id, project_number, client_id, quotation_id, division, title)
   values ('00000000-0000-0000-0000-00000000f001', 'CV-TEST', '00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-000000009001', 'execution', 'test');
 alter table public.projects enable trigger projects_guard;
+insert into public.suppliers (id, supplier_number, name) values ('00000000-0000-0000-0000-00000000a001', 'SUP-TEST', 'test');
 insert into public.partners (id, name, sort_order) values
   ('00000000-0000-0000-0000-0000000000b1', 'Partner 1', 1),
   ('00000000-0000-0000-0000-0000000000b2', 'Partner 2', 2),

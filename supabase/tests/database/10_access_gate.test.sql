@@ -82,7 +82,8 @@ reset role;
 -- (c) settings without the capability.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a4","role":"authenticated"}';
-select is((select count(*) from public.app_settings), 5::bigint, 'any active user reads settings');
+select set_has('select key from public.app_settings', $$values ('qc.photos.execution'), ('qc.photos.printing'),
+  ('company.retention_percent'), ('tax.vat_enabled'), ('tax.withholding_enabled')$$, 'any active user reads settings');
 select throws_ok($$select public.set_setting('tax.vat_enabled', 'true')$$, '42501', null, 'set_setting needs settings.manage');
 select throws_ok($$select public.upsert_cash_account(null, 'x', true)$$, '42501', null, 'upsert_cash_account needs settings.manage');
 select throws_ok($$select public.upsert_expense_category(null, 'x', true)$$, '42501', null, 'upsert_expense_category needs settings.manage');

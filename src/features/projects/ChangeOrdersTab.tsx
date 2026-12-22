@@ -3,7 +3,12 @@ import { supabase } from '../../lib/supabase';
 import { rpc, unwrap } from '../../lib/rpc';
 import { errorMessage } from '../../lib/errors';
 import { formatDateTime } from '../../lib/dates';
-import { formatMoney, parseMoney, MONEY_ERROR_AR } from '../../lib/money';
+import {
+  formatMoney,
+  parseMoney,
+  toLatinDigits,
+  MONEY_ERROR_AR,
+} from '../../lib/money';
 import { useQuery } from '../../lib/useQuery';
 import { useToast } from '../../components/Toast';
 import { Button } from '../../components/Button';
@@ -25,6 +30,24 @@ type CO = {
   state: string;
   reject_reason: string | null;
   created_at: string;
+};
+type Deliverable = {
+  id: string;
+  deliverable_no: number;
+  description: string;
+  quantity: number;
+  delivered_quantity: number;
+};
+type COLine = {
+  id: string;
+  change_order_id: string;
+  line_no: number;
+  kind: string;
+  description: string | null;
+  deliverable_id: string | null;
+  quantity_delta: number;
+  amount_delta: number;
+  expected_cost_delta: number;
 };
 const M = (n: number) => formatMoney(BigInt(n));
 
@@ -51,7 +74,22 @@ export function ChangeOrdersTab({
       ),
     [project.id],
   );
+  const lines = useQuery(async () => {
+    const [ls, ds] = await Promise.all([
+      unwrap<COLine[]>(
+        supabase.from('change_order_lines').select('*').order('line_no'),
+      ),
+      unwrap<Deliverable[]>(
+        supabase
+          .from('project_deliverables')
+          .select('*')
+          .eq('project_id', project.id),
+      ),
+    ]);
+    return { ls, ds };
+  }, [project.id]);
   const done = () => {
+    lines.reload();
     res.reload();
     onChanged();
   };
@@ -78,6 +116,18 @@ export function ChangeOrdersTab({
             render: (c) => (
               <span className="break-words">
                 {c.description}
+                {(lines.data?.ls ?? [])
+                  .filter((l) => l.change_order_id === c.id)
+                  .map((l) => (
+                    <span key={l.id} className="block text-xs text-muted">
+                      {l.kind === 'add' ? 'جديد' : 'تعديل'}:{' '}
+                      {l.description ||
+                        lines.data?.ds.find((d) => d.id === l.deliverable_id)
+                          ?.description ||
+                        ''}{' '}
+                      · كمية {l.quantity_delta} · قيمة {M(l.amount_delta)}
+                    </span>
+                  ))}
                 {c.reject_reason && (
                   <span className="block text-xs text-muted">
                     سبب الرفض: {c.reject_reason}
@@ -186,6 +236,34 @@ export function ChangeOrdersTab({
   );
 }
 
+type LineDraft = {
+  key: number;
+  kind: 'add' | 'adjust';
+  description: string;
+  quantity: string; // add: quantity; adjust: quantity change (may be negative)
+  unitPrice: string;
+  amount: string; // adjust: amount change
+  cost: string; // add: expected cost; adjust: expected cost change
+  deliverableId: string;
+};
+let lineSeq = 0;
+const blankLine = (): LineDraft => ({
+  key: ++lineSeq,
+  kind: 'add',
+  description: '',
+  quantity: '1',
+  unitPrice: '0',
+  amount: '0',
+  cost: '0',
+  deliverableId: '',
+});
+
+/** Signed decimal text (up to 3 decimals) -> number, or null. */
+function parseQty(text: string): number | null {
+  const t = toLatinDigits(text).trim().replace('٫', '.');
+  return /^-?\d+(\.\d{1,3})?$/.test(t) ? Number(t) : null;
+}
+
 function CreateDialog({
   projectId,
   onClose,
@@ -196,25 +274,79 @@ function CreateDialog({
   onDone: () => void;
 }) {
   const [desc, setDesc] = useState('');
-  const [amount, setAmount] = useState('0');
-  const [cost, setCost] = useState('0');
+  const [lines, setLines] = useState<LineDraft[]>([blankLine()]);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const dels = useQuery(
+    () =>
+      unwrap<Deliverable[]>(
+        supabase
+          .from('project_deliverables')
+          .select('*')
+          .eq('project_id', projectId)
+          .order('deliverable_no'),
+      ),
+    [projectId],
+  );
+  const patch = (key: number, p: Partial<LineDraft>) =>
+    setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...p } : l)));
+
+  /** Builds the payload and the preview total; returns an Arabic error text instead when a line is invalid. */
+  const build = (): { payload: unknown[]; total: bigint } | string => {
+    const payload: unknown[] = [];
+    let total = 0n;
+    for (const [i, l] of lines.entries()) {
+      const at = `بند ${i + 1}: `;
+      const q = parseQty(l.quantity);
+      const c = parseMoney(l.cost, { allowNegative: l.kind === 'adjust' });
+      if (!c.ok) return at + `التكلفة: ${MONEY_ERROR_AR[c.reason]}`;
+      if (l.kind === 'add') {
+        const p = parseMoney(l.unitPrice);
+        if (!l.description.trim()) return at + 'اكتب وصف البند';
+        if (q === null || q <= 0) return at + 'الكمية لازم تكون أكبر من صفر';
+        if (!p.ok) return at + `سعر الوحدة: ${MONEY_ERROR_AR[p.reason]}`;
+        total += BigInt(Math.round(q * Number(p.piasters)));
+        payload.push({
+          kind: 'add',
+          description: l.description.trim(),
+          quantity: q,
+          unit_price: Number(p.piasters),
+          expected_cost: Number(c.piasters),
+        });
+      } else {
+        const a = parseMoney(l.amount, { allowNegative: true });
+        if (!l.deliverableId) return at + 'اختار البند من العقد';
+        if (q === null) return at + 'تغيير الكمية غير صحيح';
+        if (!a.ok) return at + `تغيير القيمة: ${MONEY_ERROR_AR[a.reason]}`;
+        if (q === 0 && a.piasters === 0n)
+          return at + 'لازم تغيّر الكمية أو القيمة';
+        total += a.piasters;
+        payload.push({
+          kind: 'adjust',
+          deliverable_id: l.deliverableId,
+          quantity_delta: q,
+          amount_delta: Number(a.piasters),
+          expected_cost_delta: Number(c.piasters),
+          ...(l.description.trim()
+            ? { description: l.description.trim() }
+            : {}),
+        });
+      }
+    }
+    return { payload, total };
+  };
+  const built = build();
 
   const submit = async () => {
-    const a = parseMoney(amount, { allowNegative: true });
-    const c = parseMoney(cost, { allowNegative: true });
     if (!desc.trim()) return setErr('اكتب وصف التغيير');
-    if (!a.ok) return setErr(`فرق القيمة: ${MONEY_ERROR_AR[a.reason]}`);
-    if (!c.ok) return setErr(`فرق التكلفة: ${MONEY_ERROR_AR[c.reason]}`);
+    if (typeof built === 'string') return setErr(built);
     setBusy(true);
     setErr('');
     try {
       await rpc('create_change_order', {
         p_project_id: projectId,
         p_description: desc.trim(),
-        p_amount_delta: a.piasters.toString(),
-        p_expected_cost_delta: c.piasters.toString(),
+        p_lines: built.payload as never,
       });
       onDone();
     } catch (e) {
@@ -243,22 +375,103 @@ function CreateDialog({
         بعد التسجيل مينفعش يتعدّل. لو غلطت ارفضه واعمل غيره.
       </p>
       <TextArea label="وصف التغيير" value={desc} onChange={setDesc} required />
-      <MoneyInput
-        label="فرق القيمة"
-        value={amount}
-        onChange={(t) => setAmount(t)}
-        allowNegative
-        required
-        hint="بالجنيه. اكتب ناقص قبل الرقم لو التغيير تخفيض، أو 0."
-      />
-      <MoneyInput
-        label="فرق التكلفة المتوقعة"
-        value={cost}
-        onChange={(t) => setCost(t)}
-        allowNegative
-        required
-        hint="بالجنيه. 0 لو مفيش فرق."
-      />
+      {lines.map((l, i) => (
+        <fieldset
+          key={l.key}
+          className="mb-3 rounded-ctl border border-line p-3"
+        >
+          <legend className="px-1 text-sm font-semibold">بند {i + 1}</legend>
+          <Select
+            label="النوع"
+            value={l.kind}
+            options={[
+              { value: 'add', label: 'بند جديد' },
+              { value: 'adjust', label: 'تعديل بند في العقد' },
+            ]}
+            onChange={(v) => patch(l.key, { kind: v as LineDraft['kind'] })}
+          />
+          {l.kind === 'adjust' && (
+            <Select
+              label="البند"
+              value={l.deliverableId}
+              placeholder="اختار"
+              options={(dels.data ?? []).map((d) => ({
+                value: d.id,
+                label: `${d.deliverable_no}. ${d.description} (كمية ${d.quantity}، متسلّم ${d.delivered_quantity})`,
+              }))}
+              onChange={(v) => patch(l.key, { deliverableId: v })}
+              required
+            />
+          )}
+          <TextInput
+            label={l.kind === 'add' ? 'وصف البند' : 'ملاحظة (اختياري)'}
+            value={l.description}
+            onChange={(v) => patch(l.key, { description: v })}
+            required={l.kind === 'add'}
+          />
+          <TextInput
+            label={l.kind === 'add' ? 'الكمية' : 'تغيير الكمية'}
+            value={l.quantity}
+            onChange={(v) => patch(l.key, { quantity: v })}
+            ltr
+            inputMode="decimal"
+            hint={
+              l.kind === 'adjust' ? 'ناقص قبل الرقم للتخفيض، أو 0' : undefined
+            }
+          />
+          {l.kind === 'add' ? (
+            <MoneyInput
+              label="سعر الوحدة"
+              value={l.unitPrice}
+              onChange={(t) => patch(l.key, { unitPrice: t })}
+              required
+            />
+          ) : (
+            <MoneyInput
+              label="تغيير القيمة"
+              value={l.amount}
+              onChange={(t) => patch(l.key, { amount: t })}
+              allowNegative
+              required
+              hint="بالجنيه. ناقص قبل الرقم للتخفيض، أو 0."
+            />
+          )}
+          <MoneyInput
+            label={
+              l.kind === 'add'
+                ? 'التكلفة المتوقعة للبند'
+                : 'تغيير التكلفة المتوقعة'
+            }
+            value={l.cost}
+            onChange={(t) => patch(l.key, { cost: t })}
+            allowNegative={l.kind === 'adjust'}
+            required
+            hint="0 معناها التكلفة غير مسجلة."
+          />
+          {lines.length > 1 && (
+            <Button
+              variant="ghost"
+              onClick={() =>
+                setLines((ls) => ls.filter((x) => x.key !== l.key))
+              }
+            >
+              حذف البند
+            </Button>
+          )}
+        </fieldset>
+      ))}
+      <Button
+        variant="secondary"
+        onClick={() => setLines((ls) => [...ls, blankLine()])}
+      >
+        إضافة بند
+      </Button>
+      <p className="my-3 text-sm font-semibold">
+        إجمالي فرق القيمة:{' '}
+        <span className="ltr">
+          {typeof built === 'string' ? '—' : formatMoney(built.total)}
+        </span>
+      </p>
       {err && (
         <p role="alert" className="text-sm text-danger">
           {err}

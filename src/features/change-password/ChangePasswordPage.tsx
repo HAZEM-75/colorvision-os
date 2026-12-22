@@ -12,6 +12,7 @@ const MIN = 10;
 export function ChangePasswordPage() {
   const { status, me, signOut } = useAuth();
   const nav = useNavigate();
+  const [cur, setCur] = useState('');
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [error, setError] = useState('');
@@ -22,13 +23,18 @@ export function ChangePasswordPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!me.must_change_password && !cur)
+      return setError('اكتب كلمة المرور الحالية');
     if (pw.length < MIN)
       return setError(`كلمة المرور لازم تكون ${MIN} خانات على الأقل`);
     if (pw !== pw2) return setError('كلمتا المرور مش متطابقتين');
     setBusy(true);
     setError('');
     try {
-      await callFunction('change-password', { new_password: pw });
+      await callFunction('change-password', {
+        new_password: pw,
+        ...(me.must_change_password ? {} : { current_password: cur }),
+      });
       await signOut();
       nav('/login', {
         replace: true,
@@ -59,6 +65,17 @@ export function ChangePasswordPage() {
           >
             {error}
           </p>
+        )}
+        {!me.must_change_password && (
+          <TextInput
+            label="كلمة المرور الحالية"
+            type="password"
+            value={cur}
+            onChange={setCur}
+            required
+            ltr
+            autoComplete="current-password"
+          />
         )}
         <TextInput
           label="كلمة المرور الجديدة"

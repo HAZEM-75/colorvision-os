@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { NamedList } from './NamedList';
+import { CompanyTab } from './CompanyTab';
 import { PartnersTab } from './PartnersTab';
 import { ValuesTab } from './ValuesTab';
 
@@ -8,6 +9,7 @@ const TABS = [
   { id: 'cash', label: 'الخزن والحسابات' },
   { id: 'cat', label: 'بنود المصروفات' },
   { id: 'partners', label: 'الشركاء والحصص' },
+  { id: 'company', label: 'بيانات الشركة' },
   { id: 'values', label: 'الجودة والضرائب' },
 ];
 
@@ -53,6 +55,7 @@ export function SettingsPage() {
           />
         )}
         {tab === 'partners' && <PartnersTab />}
+        {tab === 'company' && <CompanyTab />}
         {tab === 'values' && <ValuesTab />}
       </div>
     </>

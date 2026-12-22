@@ -45,12 +45,20 @@ type Approval = {
   note: string | null;
 };
 
+type Deliverable = {
+  id: string;
+  deliverable_no: number;
+  description: string;
+  quantity: number;
+  delivered_quantity: number;
+  net_value: number;
+};
 const M = (n: number) => formatMoney(BigInt(n));
 
 export function ContractTab({ project }: { project: Project }) {
   const res = useQuery(async () => {
     const id = project.id;
-    const [value, contract, lines] = await Promise.all([
+    const [value, contract, lines, dels] = await Promise.all([
       unwrap<Value>(
         supabase
           .from('project_contract_value')
@@ -72,6 +80,13 @@ export function ContractTab({ project }: { project: Project }) {
           .eq('project_id', id)
           .order('line_no'),
       ),
+      unwrap<Deliverable[]>(
+        supabase
+          .from('project_deliverables')
+          .select('*')
+          .eq('project_id', id)
+          .order('deliverable_no'),
+      ),
     ]);
     const approval = await unwrap<Approval>(
       supabase
@@ -80,12 +95,12 @@ export function ContractTab({ project }: { project: Project }) {
         .eq('id', contract.approval_id)
         .single(),
     );
-    return { value, contract, lines, approval };
+    return { value, contract, lines, approval, dels };
   }, [project.id]);
   if (res.loading) return <LoadingState />;
   if (res.error || !res.data)
     return <ErrorState message={res.error ?? ''} onRetry={res.reload} />;
-  const { value, contract: c, lines, approval } = res.data;
+  const { value, contract: c, lines, approval, dels } = res.data;
 
   const stat = (label: string, v: string, strong?: boolean) => (
     <div className="min-w-0">
@@ -166,6 +181,40 @@ export function ContractTab({ project }: { project: Project }) {
           page={0}
           pageSize={1000}
           total={lines.length}
+          onPageChange={() => undefined}
+        />
+      </section>
+      <section className="mb-6">
+        <h2 className="mb-2 font-bold">المطلوب تسليمه (بعد أوامر التغيير)</h2>
+        <DataTable
+          columns={[
+            { key: 'n', header: '#', render: (d) => d.deliverable_no },
+            { key: 'd', header: 'البند', render: (d) => d.description },
+            {
+              key: 'q',
+              header: 'الكمية',
+              numeric: true,
+              render: (d) => d.quantity,
+            },
+            {
+              key: 'v',
+              header: 'القيمة',
+              numeric: true,
+              render: (d) => M(d.net_value),
+            },
+            {
+              key: 'x',
+              header: 'المتسلّم',
+              numeric: true,
+              render: (d) => d.delivered_quantity,
+            },
+          ]}
+          rows={dels}
+          rowKey={(d) => d.id}
+          emptyTitle="مفيش بنود"
+          page={0}
+          pageSize={1000}
+          total={dels.length}
           onPageChange={() => undefined}
         />
       </section>

@@ -11,6 +11,7 @@ export const STATE_LABEL: Record<string, string> = {
   rejected: 'مرفوض',
   expired: 'منتهي',
   converted: 'اتحوّل لمشروع',
+  withdrawn: 'العميل سحب العرض',
 };
 export const STATE_TONE: Record<string, Tone> = {
   draft: 'neutral',
@@ -22,6 +23,7 @@ export const STATE_TONE: Record<string, Tone> = {
   rejected: 'danger',
   expired: 'danger',
   converted: 'ok',
+  withdrawn: 'danger',
 };
 export const EDITABLE_STATES = ['draft', 'preparing', 'internal_review'];
 
@@ -52,4 +54,5 @@ export const WARNING_LABEL: Record<string, string> = {
   total_below_minimum: 'الإجمالي بعد الخصم أقل من الحد الأدنى للقسم',
   margin_below_minimum: 'هامش الربح أقل من الحد الأدنى للقسم',
   setup_charge_below_minimum: 'رسوم التجهيز أقل من الحد الأدنى للقسم',
+  expected_cost_missing: 'التكلفة غير مسجلة',
 };

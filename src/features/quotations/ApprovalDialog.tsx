@@ -10,11 +10,14 @@ import { CHANNEL_OPTIONS } from './labels';
 export function ApprovalDialog({
   open,
   quotationId,
+  validityPassed,
   onClose,
   onDone,
 }: {
   open: boolean;
   quotationId: string;
+  /** Today is after valid_until: a note is then required (the database enforces it too). */
+  validityPassed: boolean;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -37,6 +40,8 @@ export function ApprovalDialog({
         return setErr('وقت الموافقة مينفعش يكون في المستقبل');
       iso = d.toISOString();
     }
+    if (validityPassed && !note.trim())
+      return setErr('العرض انتهت صلاحيته، اكتب ملاحظة بسبب تسجيل الموافقة');
     setBusy(true);
     try {
       await rpc('accept_quotation', {
@@ -91,7 +96,17 @@ export function ApprovalDialog({
         ltr
         hint="سيبه فاضي لو الموافقة دلوقتي"
       />
-      <TextArea label="ملاحظة (اختياري)" value={note} onChange={setNote} />
+      <TextArea
+        label={validityPassed ? 'ملاحظة' : 'ملاحظة (اختياري)'}
+        value={note}
+        onChange={setNote}
+        required={validityPassed}
+        hint={
+          validityPassed
+            ? 'صلاحية العرض خلصت، لازم تكتب ملاحظة بتوضح ليه لسه بتتسجل الموافقة'
+            : undefined
+        }
+      />
       {err && (
         <p role="alert" className="text-sm text-danger">
           {err}
