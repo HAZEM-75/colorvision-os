@@ -1,12 +1,14 @@
 /** Shell: sidebar on desktop; top bar + slide-down drawer on phones. Shows only registered pages the user may open. */
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../lib/auth';
 import { Button } from '../components/Button';
+import { GlobalSearch } from '../features/search/GlobalSearch';
 import { NAV_GROUPS, navItems } from './registry';
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const { can } = useAuth();
+  const { pathname } = useLocation();
   const items = navItems.filter((i) => !i.capability || can(i.capability));
   return (
     <nav aria-label="القائمة الرئيسية">
@@ -23,7 +25,8 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
                 end={i.path === '/'}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `block min-h-11 rounded-ctl px-3 py-2.5 text-sm font-semibold ${isActive ? 'bg-brand text-on-brand' : 'text-ink hover:bg-brand-soft'}`
+                  // Only the most specific menu item is highlighted (e.g. /settings/division-rules, not /settings too).
+                  `block min-h-11 rounded-ctl px-3 py-2.5 text-sm font-semibold ${isActive && !items.some((o) => o.path.length > i.path.length && o.path.startsWith(i.path + '/') && (pathname === o.path || pathname.startsWith(o.path + '/'))) ? 'bg-brand text-on-brand' : 'text-ink hover:bg-brand-soft'}`
                 }
               >
                 {i.label}
@@ -56,10 +59,8 @@ export function Shell() {
           >
             {open ? 'إغلاق' : 'القائمة'}
           </Button>
+          <GlobalSearch />
           <span className="hidden text-sm text-muted md:inline">
-            {me?.display_name_ar}
-          </span>
-          <span className="text-sm font-semibold md:hidden">
             {me?.display_name_ar}
           </span>
           <div className="flex gap-2">

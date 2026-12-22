@@ -1,6 +1,5 @@
 // Creates the first account in the LOCAL Supabase stack. Run in a terminal: node scripts/create-first-account.mjs
 // Prompts for every value; nothing has a default and the password is never printed or stored in a file.
-/* global Buffer, URL, console, process */
 import { execSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { createClient } from '@supabase/supabase-js';

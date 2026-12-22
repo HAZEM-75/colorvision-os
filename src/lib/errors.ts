@@ -28,6 +28,25 @@ const BY_CODE: Record<string, string> = {
 
 /** More specific wording where the database message carries a recognisable reason (accounting periods etc). */
 const BY_HINT: [RegExp, string][] = [
+  // clients, quotations, projects (batch A)
+  [/client_archived/i, 'العميل ده مؤرشف'],
+  [/client_not_archived/i, 'العميل ده مش مؤرشف'],
+  [/version_frozen/i, 'النسخة دي اتبعتت واتجمّدت، اعمل نسخة جديدة للتعديل'],
+  [/quotation_locked/i, 'مينفعش تغيّر العميل أو القسم بعد أول إرسال'],
+  [/illegal_transition/i, 'الحركة دي مش مسموحة في حالة عرض السعر الحالية'],
+  [
+    /warning_reason_required/i,
+    'في تحذير على السعر، اكتب سبب مكتوب قبل الإرسال',
+  ],
+  [/no_lines/i, 'مينفعش تبعت عرض من غير بنود'],
+  [/discount_exceeds_subtotal/i, 'الخصم أكبر من إجمالي البنود'],
+  [/approved_at_future/i, 'وقت الموافقة مينفعش يكون في المستقبل'],
+  [/already_converted/i, 'عرض السعر ده اتحوّل لمشروع قبل كده'],
+  [
+    /entry_has_source_document/i,
+    'القيد ده ليه مستند أصلي، بيتعكس من المستند نفسه',
+  ],
+  [/future_date_not_allowed/i, 'مينفعش تسجيل بتاريخ في المستقبل'],
   [/already closed/i, 'الشهر ده مقفول بالفعل'],
   [/is closed/i, 'الشهر مقفول، مينفعش تسجيل أو تعديل فيه'],
   [
