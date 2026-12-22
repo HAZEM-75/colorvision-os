@@ -2,9 +2,12 @@
 
 export class AppError extends Error {
   code: string;
-  constructor(code: string, message: string) {
+  /** Raw database message, never shown to the user. Used to read warning codes. */
+  raw?: string;
+  constructor(code: string, message: string, raw?: string) {
     super(message);
     this.code = code;
+    this.raw = raw;
   }
 }
 
@@ -219,7 +222,7 @@ export function toAppError(e: unknown): AppError {
           ? 'unauthorized'
           : 'unknown';
     const msg = typeof o.message === 'string' ? o.message : undefined;
-    return new AppError(code, arabicForCode(code, msg));
+    return new AppError(code, arabicForCode(code, msg), msg);
   }
   return new AppError('unknown', GENERIC);
 }
