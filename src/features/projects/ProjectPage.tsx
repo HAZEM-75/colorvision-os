@@ -12,11 +12,13 @@ import { OverviewTab } from './OverviewTab';
 import { ContractTab } from './ContractTab';
 import { ChangeOrdersTab } from './ChangeOrdersTab';
 import { ActivityTab } from './ActivityTab';
+import { WorkItemsTab } from '../work-items/WorkItemsTab';
 
 const TABS = [
   { id: 'overview', label: 'نظرة عامة' },
   { id: 'contract', label: 'العقد' },
   { id: 'changes', label: 'أوامر التغيير' },
+  { id: 'work', label: 'أوامر الشغل' },
   { id: 'activity', label: 'النشاط' },
 ];
 
@@ -113,6 +115,7 @@ export function ProjectPage() {
         {tab === 'changes' && (
           <ChangeOrdersTab project={p} onChanged={res.reload} />
         )}
+        {tab === 'work' && <WorkItemsTab project={p} />}
         {tab === 'activity' && <ActivityTab projectId={p.id} />}
       </div>
     </>

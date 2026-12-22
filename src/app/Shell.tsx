@@ -1,8 +1,9 @@
 /** Shell: sidebar on desktop; top bar + slide-down drawer on phones. Shows only registered pages the user may open. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../lib/auth';
 import { Button } from '../components/Button';
+import { startUploads } from '../components/files/uploadQueue';
 import { GlobalSearch } from '../features/search/GlobalSearch';
 import { NAV_GROUPS, navItems } from './registry';
 
@@ -42,6 +43,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 export function Shell() {
   const { me, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  useEffect(() => startUploads(), []); // resume queued file uploads
   return (
     <div className="min-h-screen md:flex">
       <aside className="no-print hidden w-60 shrink-0 border-e border-line bg-surface p-3 md:block">

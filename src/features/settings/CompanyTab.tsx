@@ -8,6 +8,8 @@ import { useToast } from '../../components/Toast';
 import { Button } from '../../components/Button';
 import { ErrorState, LoadingState } from '../../components/States';
 import { TextArea, TextInput } from '../../components/Field';
+import { FileUploader } from '../../components/files/FileUploader';
+import { FileImage } from '../../components/files/FileImage';
 
 const KEYS = [
   'name',
@@ -19,7 +21,9 @@ const KEYS = [
   'bank_details',
   'terms',
 ] as const;
-type Profile = Record<(typeof KEYS)[number], string | null>;
+type Profile = Record<(typeof KEYS)[number], string | null> & {
+  logo_file_id: string | null;
+};
 
 function Form({ initial, onSaved }: { initial: Profile; onSaved: () => void }) {
   const toast = useToast();
@@ -29,6 +33,7 @@ function Form({ initial, onSaved }: { initial: Profile; onSaved: () => void }) {
       string
     >,
   );
+  const [logo, setLogo] = useState(initial.logo_file_id);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k: (typeof KEYS)[number]) => (x: string) =>
@@ -37,6 +42,7 @@ function Form({ initial, onSaved }: { initial: Profile; onSaved: () => void }) {
     setBusy(true);
     try {
       const args: Record<string, string> = {};
+      if (logo) args.p_logo_file_id = logo;
       for (const k of KEYS) if (v[k].trim()) args[`p_${k}`] = v[k].trim();
       await rpc('set_company_profile', args);
       setErr('');
@@ -86,10 +92,16 @@ function Form({ initial, onSaved }: { initial: Profile; onSaved: () => void }) {
         value={v.terms}
         onChange={set('terms')}
       />
-      {/* Logo upload comes later (needs the files storage screen). */}
-      <p className="mb-3 text-sm text-muted">
-        رفع الشعار هيتضاف في مرحلة لاحقة.
-      </p>
+      <div className="mb-3 max-w-40">
+        <p className="mb-1 text-sm font-semibold">الشعار</p>
+        {logo && <FileImage fileId={logo} alt="الشعار" />}
+        <FileUploader
+          kind="logo"
+          label={logo ? 'تغيير الشعار' : 'رفع الشعار'}
+          onFile={setLogo}
+        />
+        <p className="text-xs text-muted">اضغط حفظ بعد الرفع.</p>
+      </div>
       <Button onClick={save} disabled={busy}>
         {busy ? 'جاري الحفظ...' : 'حفظ'}
       </Button>
@@ -103,7 +115,7 @@ export function CompanyTab() {
       unwrap<Profile>(
         supabase
           .from('company_profile')
-          .select(KEYS.join(','))
+          .select([...KEYS, 'logo_file_id'].join(','))
           .single() as never,
       ),
     [],

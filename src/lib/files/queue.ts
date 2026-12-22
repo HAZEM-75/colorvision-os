@@ -11,6 +11,14 @@ export type QueueItem = {
   status: QueueStatus;
   attempts: number;
   nextAt: number; // epoch ms, earliest next try
+  /** Set when the upload was already requested: the one-time URL, the hash and the optional thumbnail. */
+  meta?: {
+    fileId: string;
+    uploadUrl: string;
+    mime: string;
+    sha256: string;
+    thumb?: Blob | null;
+  };
 };
 
 export interface QueueStore {
@@ -55,12 +63,18 @@ export function createQueue(
   now: () => number = Date.now,
 ) {
   let running = false;
-  const add = async (blob: Blob, kind: string, name?: string) => {
+  const add = async (
+    blob: Blob,
+    kind: string,
+    name?: string,
+    meta?: QueueItem['meta'],
+  ) => {
     const item: QueueItem = {
       id: crypto.randomUUID(),
       blob,
       kind,
       name,
+      meta,
       status: 'pending',
       attempts: 0,
       nextAt: 0,

@@ -6,7 +6,7 @@ import { rpc } from '../../lib/rpc';
 import { errorMessage } from '../../lib/errors';
 import { CHANNEL_OPTIONS } from './labels';
 
-/** Client approval record for accepting a quotation. No file proof yet (batch B). */
+/** Client approval record. No file proof: accept_quotation has no p_proof_file_id yet. */
 export function ApprovalDialog({
   open,
   quotationId,

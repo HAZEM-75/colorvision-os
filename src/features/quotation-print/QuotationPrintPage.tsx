@@ -7,6 +7,7 @@ import { formatDate } from '../../lib/dates';
 import { formatMoney } from '../../lib/money';
 import { Button } from '../../components/Button';
 import { ErrorState, LoadingState } from '../../components/States';
+import { FileImage } from '../../components/files/FileImage';
 import { WhatsAppButton } from './WhatsAppButton';
 
 type Num = number | string;
@@ -58,7 +59,7 @@ type Company = Record<
   | 'bank_details'
   | 'terms',
   string | null
->;
+> & { logo_file_id: string | null };
 
 const money = (v: Num) => formatMoney(BigInt(String(v)));
 // Decimal strings from the server are shown as given, minus trailing zeros.
@@ -135,7 +136,7 @@ export function QuotationPrintPage() {
       supabase
         .from('company_profile')
         .select(
-          'name,phone,email,address,registration_no,tax_no,bank_details,terms',
+          'name,logo_file_id,phone,email,address,registration_no,tax_no,bank_details,terms',
         )
         .single(),
     );
@@ -222,8 +223,11 @@ export function QuotationPrintPage() {
             </div>
           </div>
           <div className="w-32">
-            {/* Logo upload comes later: always the placeholder for now. */}
-            <Placeholder label="مكان الشعار" tall />
+            {company.logo_file_id ? (
+              <FileImage fileId={company.logo_file_id} alt="الشعار" contain />
+            ) : (
+              <Placeholder label="مكان الشعار" tall />
+            )}
           </div>
         </header>
 
