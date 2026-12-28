@@ -55,7 +55,10 @@ select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     -- overnight, backup status
     'last_backup',
     -- overnight, dashboard and notifications
-    'dashboard_money', 'dashboard_operations', 'refresh_my_notifications', 'mark_notification_read', 'mark_all_read'],
+    'dashboard_money', 'dashboard_operations', 'refresh_my_notifications', 'mark_notification_read', 'mark_all_read',
+    -- overnight, review fixes (QC waiver) and go-live data (opening balances, client duplicates)
+    'waive_deliverable_qc', 'unwaive_deliverable_qc', 'preview_opening_balances', 'post_opening_balances',
+    'reverse_opening_balances', 'find_client_duplicates'],
   'browser role can execute only the intended public functions');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions @> array['security_invoker=true'], false)),
