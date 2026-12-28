@@ -11,8 +11,14 @@ const ClientProfilePage = lazyPage(
   'ClientProfilePage',
 );
 
+const ClientImportPage = lazyPage(
+  () => import('./import/ClientImportPage'),
+  'ClientImportPage',
+);
+
 export const routes: RouteObject[] = [
   { path: '/clients', element: <ClientsPage /> },
+  { path: '/clients/import', element: <ClientImportPage /> },
   { path: '/clients/new', element: <ClientFormPage /> },
   { path: '/clients/:id', element: <ClientProfilePage /> },
   { path: '/clients/:id/edit', element: <ClientFormPage /> },

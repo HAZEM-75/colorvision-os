@@ -11,6 +11,7 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { DateField, TextInput } from '../../components/Field';
 import { LoadingState, ErrorState } from '../../components/States';
 import { FileUploader } from '../../components/files/FileUploader';
+import { ConfirmWithReason } from '../../components/ConfirmWithReason';
 import { ReasonRpc } from './shared';
 import type { Project } from '../projects/labels';
 
@@ -31,6 +32,14 @@ type Delivery = {
   reversal_reason: string | null;
 };
 type Line = { delivery_id: string; deliverable_id: string; quantity: number };
+/** From the view deliverable_quality: how many pieces passed quality approval and are still to leave. */
+type Quality = {
+  deliverable_id: string;
+  deliverable_now: number;
+  approved_quantity: number;
+  qc_waived_reason: string | null;
+  qc_waived_by_name: string | null;
+};
 
 const QTY = /^\d+(\.\d{1,3})?$/;
 // Quantities are numeric(,3): round the subtraction so 0.1+0.2 style noise never shows.
@@ -75,12 +84,20 @@ export function DeliveryTab({
             ),
         )
       : [];
-    return { dels, deliveries, lines };
+    const quality = await unwrap<Quality[]>(
+      supabase
+        .from('deliverable_quality')
+        .select(
+          'deliverable_id,deliverable_now,approved_quantity,qc_waived_reason,qc_waived_by_name',
+        )
+        .eq('project_id', project.id),
+    );
+    return { dels, deliveries, lines, quality };
   }, [project.id, version]);
   if (res.loading) return <LoadingState />;
   if (res.error || !res.data)
     return <ErrorState message={res.error ?? ''} onRetry={res.reload} />;
-  const { dels, deliveries, lines } = res.data;
+  const { dels, deliveries, lines, quality } = res.data;
   const refresh = () => {
     setVersion((v) => v + 1);
     onChanged();
@@ -91,7 +108,12 @@ export function DeliveryTab({
   return (
     <div className="space-y-6">
       {project.lifecycle === 'active' && can('delivery.confirm') && (
-        <DeliveryForm project={project} dels={dels} onDone={refresh} />
+        <DeliveryForm
+          project={project}
+          dels={dels}
+          quality={quality}
+          onDone={refresh}
+        />
       )}
       <section>
         <h2 className="mb-2 font-bold">سجل التسليمات</h2>
@@ -154,10 +176,12 @@ export function DeliveryTab({
 function DeliveryForm({
   project,
   dels,
+  quality,
   onDone,
 }: {
   project: Project;
   dels: Del[];
+  quality: Quality[];
   onDone: () => void;
 }) {
   const toast = useToast();
@@ -171,6 +195,9 @@ function DeliveryForm({
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const open = dels.filter((d) => remaining(d) > 0);
+  // The deliverable to waive quality review for, or to take the waiver back from.
+  const [waive, setWaive] = useState<{ d: Del; undo: boolean } | null>(null);
+  const q = (id: string) => quality.find((x) => x.deliverable_id === id);
 
   const submit = async () => {
     setErr('');
@@ -182,6 +209,11 @@ function DeliveryForm({
         return setErr(`كمية غير صحيحة في: ${d.description}`);
       if (Number(t) > remaining(d))
         return setErr(`الكمية أكبر من المتبقي في: ${d.description}`);
+      const ready = q(d.id)?.deliverable_now ?? 0;
+      if (Number(t) > ready)
+        return setErr(
+          `المعتمد جودة للتسليم الآن ${ready} فقط في: ${d.description}`,
+        );
       lines.push({ deliverable_id: d.id, quantity: Number(t) });
     }
     if (!lines.length) return setErr('اكتب كمية بند واحد على الأقل');
@@ -218,17 +250,52 @@ function DeliveryForm({
         <p className="text-sm text-muted">كل البنود اتسلمت.</p>
       ) : (
         <>
-          {open.map((d) => (
-            <TextInput
-              key={d.id}
-              label={`${d.description} (المتبقي ${remaining(d)}${d.unit_label ? ' ' + d.unit_label : ''} من ${d.quantity})`}
-              value={qty[d.id] ?? ''}
-              onChange={(v) => setQty((o) => ({ ...o, [d.id]: v }))}
-              inputMode="decimal"
-              ltr
-              placeholder="0"
-            />
-          ))}
+          {open.map((d) => {
+            const k = q(d.id);
+            const ready = k?.deliverable_now ?? 0;
+            return (
+              <div key={d.id} className="mb-2">
+                <TextInput
+                  label={`${d.description} (المتبقي ${remaining(d)}${d.unit_label ? ' ' + d.unit_label : ''} من ${d.quantity})`}
+                  value={qty[d.id] ?? ''}
+                  onChange={(v) => setQty((o) => ({ ...o, [d.id]: v }))}
+                  inputMode="decimal"
+                  ltr
+                  placeholder="0"
+                />
+                <div className="-mt-1 flex flex-wrap items-center gap-2 text-sm">
+                  <StatusBadge tone={ready > 0 ? 'ok' : 'warn'}>
+                    {ready > 0
+                      ? `جاهز للتسليم الآن: ${ready}`
+                      : 'مستني اعتماد الجودة'}
+                  </StatusBadge>
+                  {k?.qc_waived_reason ? (
+                    <>
+                      <span className="text-muted">
+                        لا يحتاج مراجعة: {k.qc_waived_reason}
+                        {k.qc_waived_by_name ? ` (${k.qc_waived_by_name})` : ''}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setWaive({ d, undo: true })}
+                      >
+                        إلغاء الإعفاء
+                      </Button>
+                    </>
+                  ) : (
+                    ready < remaining(d) && (
+                      <Button
+                        variant="ghost"
+                        onClick={() => setWaive({ d, undo: false })}
+                      >
+                        لا يحتاج مراجعة
+                      </Button>
+                    )
+                  )}
+                </div>
+              </div>
+            );
+          })}
           <TextInput
             label="المستلم"
             value={recipient}
@@ -259,6 +326,27 @@ function DeliveryForm({
             تأكيد التسليم
           </Button>
         </>
+      )}
+      {waive && (
+        <ConfirmWithReason
+          open
+          title={
+            waive.undo
+              ? `إلغاء إعفاء الجودة: ${waive.d.description}`
+              : `لا يحتاج مراجعة جودة: ${waive.d.description}`
+          }
+          confirmLabel={waive.undo ? 'ألغِ الإعفاء' : 'سجّل الإعفاء'}
+          onClose={() => setWaive(null)}
+          onConfirm={async (reason) => {
+            await rpc(
+              waive.undo ? 'unwaive_deliverable_qc' : 'waive_deliverable_qc',
+              { p_deliverable_id: waive.d.id, p_reason: reason },
+            );
+            toast(waive.undo ? 'اتلغى الإعفاء' : 'اتسجّل الإعفاء');
+            setWaive(null);
+            onDone();
+          }}
+        />
       )}
     </section>
   );

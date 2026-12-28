@@ -41,13 +41,16 @@ export function ProjectPage() {
         .eq('id', project.client_id)
         .single(),
     );
-    const quotation = await unwrap<{ quotation_number: string }>(
-      supabase
-        .from('quotations')
-        .select('quotation_number')
-        .eq('id', project.quotation_id)
-        .single(),
-    );
+    // A project that started with the system (opening balances) has no quotation.
+    const quotation = project.quotation_id
+      ? await unwrap<{ quotation_number: string }>(
+          supabase
+            .from('quotations')
+            .select('quotation_number')
+            .eq('id', project.quotation_id)
+            .single(),
+        )
+      : null;
     return { project, client, quotation };
   }, [id]);
 
@@ -89,13 +92,24 @@ export function ProjectPage() {
         >
           {client.name}
         </Link>{' '}
-        · عرض السعر:{' '}
-        <Link
-          className="ltr font-semibold text-brand underline"
-          to={`/quotations/${p.quotation_id}`}
-        >
-          {quotation.quotation_number}
-        </Link>
+        ·{' '}
+        {quotation && p.quotation_id ? (
+          <>
+            عرض السعر:{' '}
+            <Link
+              className="ltr font-semibold text-brand underline"
+              to={`/quotations/${p.quotation_id}`}
+            >
+              {quotation.quotation_number}
+            </Link>
+          </>
+        ) : (
+          <span className="font-semibold">
+            {p.opening_kind === 'client_balance'
+              ? 'رصيد افتتاحي: مديونية سابقة من قبل بدء النظام'
+              : 'شغل كان شغّال قبل بدء النظام (من غير عرض سعر)'}
+          </span>
+        )}
       </p>
       <div
         role="tablist"

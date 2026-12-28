@@ -60,6 +60,9 @@ export function ClientsPage() {
                 { key: 'last_activity_at', header: 'آخر نشاط', type: 'date' },
               ]}
             />
+            <Button variant="secondary" onClick={() => nav('/clients/import')}>
+              استيراد من Excel
+            </Button>
             <Button onClick={() => nav('/clients/new')}>عميل جديد</Button>
           </>
         }

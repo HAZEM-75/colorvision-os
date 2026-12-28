@@ -55,7 +55,9 @@ export type Project = {
   id: string;
   project_number: string;
   client_id: string;
-  quotation_id: string;
+  /** Null for a project that started with the system (opening balances). */
+  quotation_id: string | null;
+  opening_kind: 'client_balance' | 'open_project' | null;
   division: string;
   title: string;
   description: string | null;

@@ -31,7 +31,8 @@ const BY_CODE: Record<string, string> = {
 };
 
 /** More specific wording where the database message carries a recognisable reason (accounting periods etc). */
-const BY_HINT: [RegExp, string][] = [
+type Hint = string | ((m: RegExpExecArray) => string);
+const BY_HINT: [RegExp, Hint][] = [
   // clients, quotations, projects (batch A)
   [/client_archived/i, 'العميل ده مؤرشف'],
   [/client_not_archived/i, 'العميل ده مش مؤرشف'],
@@ -111,6 +112,33 @@ const BY_HINT: [RegExp, string][] = [
   // deliveries (batch B)
   [/delivery_exceeds_quantity/i, 'الكمية أكبر من المتبقي للتسليم'],
   [/qc_not_approved/i, 'في بند لسه مستني اعتماد الجودة، مينفعش يتسلم'],
+  [
+    /qc_in_progress/i,
+    'في شغل على البند ده لسه مستني اعتماد الجودة، مينفعش تعفيه من المراجعة',
+  ],
+  [
+    /document_already_paid(?:: reverse (\S+) first)?/i,
+    (m) =>
+      `المستند ده اتدفع منه. اعكس الدفعة${m[1] ? ` ${m[1]}` : ''} الأول وبعدين اعكسه`,
+  ],
+  [
+    /deposit_was_kept(?:: reverse (\S+) first)?/i,
+    (m) =>
+      `العربون اتحوّل لإيراد. اعكس${m[1] ? ` ${m[1]}` : ' المستند ده'} الأول وبعدين اعكس التحصيل`,
+  ],
+  [
+    /opening_already_posted/i,
+    'في أرصدة افتتاحية مسجّلة بالفعل. اعكسها الأول لو عايز تصحّحها',
+  ],
+  [
+    /open_project_left_out(?:: (.+))?/i,
+    (m) =>
+      `في شغل جاري من المستند القديم ما اتذكرش${m[1] ? ` (${m[1].trim()})` : ''}. ضيفه في المستند المصحّح`,
+  ],
+  [
+    /opening_locked/i,
+    'شهر بداية التشغيل اتقفل، مينفعش تعكس الأرصدة الافتتاحية',
+  ],
   [
     /not_fully_delivered/i,
     'المشروع لسه ما اتسلمش كله. سلّم الباقي أو اقفله باستثناء',
@@ -204,8 +232,10 @@ export function arabicForCode(
   message?: string,
 ): string {
   if (message) {
-    const hit = BY_HINT.find(([re]) => re.test(message));
-    if (hit) return hit[1];
+    for (const [re, text] of BY_HINT) {
+      const m = re.exec(message);
+      if (m) return typeof text === 'function' ? text(m) : text;
+    }
   }
   return (code && BY_CODE[code]) || GENERIC;
 }

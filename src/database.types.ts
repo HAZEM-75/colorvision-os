@@ -143,6 +143,12 @@ isOneToOne: false
       foreignKeyName: "change_order_lines_deliverable_id_fkey"
       columns: ["deliverable_id"]
 isOneToOne: false
+      referencedRelation: "deliverable_quality"
+      referencedColumns: ["deliverable_id"]
+    },{
+      foreignKeyName: "change_order_lines_deliverable_id_fkey"
+      columns: ["deliverable_id"]
+isOneToOne: false
       referencedRelation: "project_deliverables"
       referencedColumns: ["id"]
     }
@@ -337,14 +343,14 @@ isOneToOne: false
                   ]
                 },"contractor_agreements": {
                   Row: {
-                    "agreed_price": number,"agreement_number": string,"cancel_reason": string | null,"contractor_id": string,"created_at": string,"created_by": string | null,"id": string,"project_id": string,"retention_percent": number,"scope": string,"state": string
+                    "agreed_price": number,"agreement_number": string,"cancel_reason": string | null,"contractor_id": string,"created_at": string,"created_by": string | null,"id": string,"is_opening": boolean,"project_id": string | null,"retention_percent": number,"scope": string,"state": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agreed_price": number,"agreement_number": string,"cancel_reason"?: string | null,"contractor_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"project_id": string,"retention_percent"?: number,"scope": string,"state"?: string
+                    "agreed_price": number,"agreement_number": string,"cancel_reason"?: string | null,"contractor_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_opening"?: boolean,"project_id"?: string | null,"retention_percent"?: number,"scope": string,"state"?: string
                   }
                   Update: {
-                    "agreed_price"?: number,"agreement_number"?: string,"cancel_reason"?: string | null,"contractor_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"project_id"?: string,"retention_percent"?: number,"scope"?: string,"state"?: string
+                    "agreed_price"?: number,"agreement_number"?: string,"cancel_reason"?: string | null,"contractor_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_opening"?: boolean,"project_id"?: string | null,"retention_percent"?: number,"scope"?: string,"state"?: string
                   }
                   Relationships: [
                     {
@@ -1131,6 +1137,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"opening_balances": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"difference": number,"doc_number": string,"entry_id": string,"go_live_date": string,"id": string,"lines": NonNullable<Json>,"note": string | null,"request_id": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"difference": number,"doc_number": string,"entry_id": string,"go_live_date": string,"id": string,"lines": NonNullable<Json>,"note"?: string | null,"request_id": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"state"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"difference"?: number,"doc_number"?: string,"entry_id"?: string,"go_live_date"?: string,"id"?: string,"lines"?: NonNullable<Json>,"note"?: string | null,"request_id"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "opening_balances_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "opening_balances_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opening_balances_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opening_balances_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "party_statement"
+      referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "opening_balances_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "opening_balances_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"partner_share_versions": {
                   Row: {
                     "effective_from": string,"id": string,"partner_id": string,"shares": number
@@ -1281,14 +1337,14 @@ isOneToOne: false
                   ]
                 },"project_contracts": {
                   Row: {
-                    "approval_id": string,"client_notes": string | null,"created_at": string,"created_by": string | null,"description": string | null,"discount_amount": number,"discount_fixed": number | null,"discount_percent": number | null,"expected_cost": number,"project_id": string,"quotation_id": string,"subtotal": number,"title": string,"total": number,"version_id": string,"version_no": number
+                    "approval_id": string | null,"client_notes": string | null,"created_at": string,"created_by": string | null,"description": string | null,"discount_amount": number,"discount_fixed": number | null,"discount_percent": number | null,"expected_cost": number,"project_id": string,"quotation_id": string | null,"subtotal": number,"title": string,"total": number,"version_id": string | null,"version_no": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_id": string,"client_notes"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"discount_amount": number,"discount_fixed"?: number | null,"discount_percent"?: number | null,"expected_cost": number,"project_id": string,"quotation_id": string,"subtotal": number,"title": string,"total": number,"version_id": string,"version_no": number
+                    "approval_id"?: string | null,"client_notes"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"discount_amount": number,"discount_fixed"?: number | null,"discount_percent"?: number | null,"expected_cost": number,"project_id": string,"quotation_id"?: string | null,"subtotal": number,"title": string,"total": number,"version_id"?: string | null,"version_no"?: number | null
                   }
                   Update: {
-                    "approval_id"?: string,"client_notes"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"discount_amount"?: number,"discount_fixed"?: number | null,"discount_percent"?: number | null,"expected_cost"?: number,"project_id"?: string,"quotation_id"?: string,"subtotal"?: number,"title"?: string,"total"?: number,"version_id"?: string,"version_no"?: number
+                    "approval_id"?: string | null,"client_notes"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"discount_amount"?: number,"discount_fixed"?: number | null,"discount_percent"?: number | null,"expected_cost"?: number,"project_id"?: string,"quotation_id"?: string | null,"subtotal"?: number,"title"?: string,"total"?: number,"version_id"?: string | null,"version_no"?: number | null
                   }
                   Relationships: [
                     {
@@ -1361,14 +1417,14 @@ isOneToOne: false
                   ]
                 },"project_deliverables": {
                   Row: {
-                    "change_order_id": string | null,"contract_line_id": string | null,"created_at": string,"deliverable_no": number,"delivered_quantity": number,"description": string,"expected_cost": number,"id": string,"net_value": number,"project_id": string,"quantity": number,"source": string,"unit_label": string | null
+                    "change_order_id": string | null,"contract_line_id": string | null,"created_at": string,"deliverable_no": number,"delivered_quantity": number,"description": string,"expected_cost": number,"id": string,"net_value": number,"project_id": string,"qc_waived_at": string | null,"qc_waived_by": string | null,"qc_waived_reason": string | null,"quantity": number,"source": string,"unit_label": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "change_order_id"?: string | null,"contract_line_id"?: string | null,"created_at"?: string,"deliverable_no": number,"delivered_quantity"?: number,"description": string,"expected_cost": number,"id"?: string,"net_value": number,"project_id": string,"quantity": number,"source": string,"unit_label"?: string | null
+                    "change_order_id"?: string | null,"contract_line_id"?: string | null,"created_at"?: string,"deliverable_no": number,"delivered_quantity"?: number,"description": string,"expected_cost": number,"id"?: string,"net_value": number,"project_id": string,"qc_waived_at"?: string | null,"qc_waived_by"?: string | null,"qc_waived_reason"?: string | null,"quantity": number,"source": string,"unit_label"?: string | null
                   }
                   Update: {
-                    "change_order_id"?: string | null,"contract_line_id"?: string | null,"created_at"?: string,"deliverable_no"?: number,"delivered_quantity"?: number,"description"?: string,"expected_cost"?: number,"id"?: string,"net_value"?: number,"project_id"?: string,"quantity"?: number,"source"?: string,"unit_label"?: string | null
+                    "change_order_id"?: string | null,"contract_line_id"?: string | null,"created_at"?: string,"deliverable_no"?: number,"delivered_quantity"?: number,"description"?: string,"expected_cost"?: number,"id"?: string,"net_value"?: number,"project_id"?: string,"qc_waived_at"?: string | null,"qc_waived_by"?: string | null,"qc_waived_reason"?: string | null,"quantity"?: number,"source"?: string,"unit_label"?: string | null
                   }
                   Relationships: [
                     {
@@ -1424,6 +1480,18 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "projects_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_deliverables_qc_waived_by_fkey"
+      columns: ["qc_waived_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "project_deliverables_qc_waived_by_fkey"
+      columns: ["qc_waived_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1535,6 +1603,12 @@ isOneToOne: false
       foreignKeyName: "project_delivery_lines_deliverable_id_fkey"
       columns: ["deliverable_id"]
 isOneToOne: false
+      referencedRelation: "deliverable_quality"
+      referencedColumns: ["deliverable_id"]
+    },{
+      foreignKeyName: "project_delivery_lines_deliverable_id_fkey"
+      columns: ["deliverable_id"]
+isOneToOne: false
       referencedRelation: "project_deliverables"
       referencedColumns: ["id"]
     },{
@@ -1547,14 +1621,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "client_id": string,"client_requirements": string | null,"coordinator_id": string | null,"created_at": string,"created_by": string | null,"deadline": string | null,"description": string | null,"designer_id": string | null,"division": string,"execution_employee_id": string | null,"id": string,"lifecycle": string,"lifecycle_changed_at": string,"lifecycle_reason": string | null,"notes": string | null,"priority": string,"project_number": string,"quotation_id": string,"technical_specs": string | null,"title": string,"title_search": string | null,"updated_at": string
+                    "client_id": string,"client_requirements": string | null,"coordinator_id": string | null,"created_at": string,"created_by": string | null,"deadline": string | null,"description": string | null,"designer_id": string | null,"division": string,"execution_employee_id": string | null,"id": string,"lifecycle": string,"lifecycle_changed_at": string,"lifecycle_reason": string | null,"notes": string | null,"opening_kind": string | null,"priority": string,"project_number": string,"quotation_id": string | null,"technical_specs": string | null,"title": string,"title_search": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "client_id": string,"client_requirements"?: string | null,"coordinator_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string | null,"designer_id"?: string | null,"division": string,"execution_employee_id"?: string | null,"id"?: string,"lifecycle"?: string,"lifecycle_changed_at"?: string,"lifecycle_reason"?: string | null,"notes"?: string | null,"priority"?: string,"project_number": string,"quotation_id": string,"technical_specs"?: string | null,"title": string,"title_search"?: never,"updated_at"?: string
+                    "client_id": string,"client_requirements"?: string | null,"coordinator_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string | null,"designer_id"?: string | null,"division": string,"execution_employee_id"?: string | null,"id"?: string,"lifecycle"?: string,"lifecycle_changed_at"?: string,"lifecycle_reason"?: string | null,"notes"?: string | null,"opening_kind"?: string | null,"priority"?: string,"project_number": string,"quotation_id"?: string | null,"technical_specs"?: string | null,"title": string,"title_search"?: never,"updated_at"?: string
                   }
                   Update: {
-                    "client_id"?: string,"client_requirements"?: string | null,"coordinator_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string | null,"designer_id"?: string | null,"division"?: string,"execution_employee_id"?: string | null,"id"?: string,"lifecycle"?: string,"lifecycle_changed_at"?: string,"lifecycle_reason"?: string | null,"notes"?: string | null,"priority"?: string,"project_number"?: string,"quotation_id"?: string,"technical_specs"?: string | null,"title"?: string,"title_search"?: never,"updated_at"?: string
+                    "client_id"?: string,"client_requirements"?: string | null,"coordinator_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string | null,"designer_id"?: string | null,"division"?: string,"execution_employee_id"?: string | null,"id"?: string,"lifecycle"?: string,"lifecycle_changed_at"?: string,"lifecycle_reason"?: string | null,"notes"?: string | null,"opening_kind"?: string | null,"priority"?: string,"project_number"?: string,"quotation_id"?: string | null,"technical_specs"?: string | null,"title"?: string,"title_search"?: never,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1997,14 +2071,14 @@ isOneToOne: false
                   ]
                 },"work_items": {
                   Row: {
-                    "artwork_version_id": string | null,"assignee_id": string | null,"cancel_reason": string | null,"confirmed_spec": Json | null,"contractor_id": string | null,"created_at": string,"created_by": string | null,"deliverable_id": string | null,"description": string | null,"due_date": string | null,"expected_cost_lines": NonNullable<Json>,"hold_note": string | null,"hold_reason": string | null,"id": string,"kind": string,"location": string | null,"no_artwork_reason": string | null,"notes": string | null,"ordered_quantity": number | null,"photo_labels": (string)[],"priority": string,"project_id": string | null,"quantity": number | null,"received_quantity": number | null,"rejected_quantity": number | null,"requires_qc": boolean,"reviewer_id": string | null,"site_checklist": Json | null,"spec": NonNullable<Json>,"spec_confirmed_at": string | null,"spec_confirmed_by": string | null,"state": string,"supervisor_id": string | null,"title": string,"updated_at": string
+                    "artwork_version_id": string | null,"assignee_id": string | null,"cancel_reason": string | null,"confirmed_spec": Json | null,"contractor_id": string | null,"created_at": string,"created_by": string | null,"cycle_participants": (string)[],"deliverable_id": string | null,"description": string | null,"due_date": string | null,"expected_cost_lines": NonNullable<Json>,"hold_note": string | null,"hold_reason": string | null,"id": string,"kind": string,"location": string | null,"no_artwork_reason": string | null,"notes": string | null,"ordered_quantity": number | null,"photo_labels": (string)[],"priority": string,"project_id": string | null,"quantity": number | null,"received_quantity": number | null,"rejected_quantity": number | null,"requires_qc": boolean,"reviewer_id": string | null,"site_checklist": Json | null,"spec": NonNullable<Json>,"spec_confirmed_at": string | null,"spec_confirmed_by": string | null,"state": string,"supervisor_id": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "artwork_version_id"?: string | null,"assignee_id"?: string | null,"cancel_reason"?: string | null,"confirmed_spec"?: Json | null,"contractor_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deliverable_id"?: string | null,"description"?: string | null,"due_date"?: string | null,"expected_cost_lines"?: NonNullable<Json>,"hold_note"?: string | null,"hold_reason"?: string | null,"id"?: string,"kind": string,"location"?: string | null,"no_artwork_reason"?: string | null,"notes"?: string | null,"ordered_quantity"?: number | null,"photo_labels"?: (string)[],"priority"?: string,"project_id"?: string | null,"quantity"?: number | null,"received_quantity"?: number | null,"rejected_quantity"?: number | null,"requires_qc"?: never,"reviewer_id"?: string | null,"site_checklist"?: Json | null,"spec"?: NonNullable<Json>,"spec_confirmed_at"?: string | null,"spec_confirmed_by"?: string | null,"state": string,"supervisor_id"?: string | null,"title": string,"updated_at"?: string
+                    "artwork_version_id"?: string | null,"assignee_id"?: string | null,"cancel_reason"?: string | null,"confirmed_spec"?: Json | null,"contractor_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"cycle_participants"?: (string)[],"deliverable_id"?: string | null,"description"?: string | null,"due_date"?: string | null,"expected_cost_lines"?: NonNullable<Json>,"hold_note"?: string | null,"hold_reason"?: string | null,"id"?: string,"kind": string,"location"?: string | null,"no_artwork_reason"?: string | null,"notes"?: string | null,"ordered_quantity"?: number | null,"photo_labels"?: (string)[],"priority"?: string,"project_id"?: string | null,"quantity"?: number | null,"received_quantity"?: number | null,"rejected_quantity"?: number | null,"requires_qc"?: never,"reviewer_id"?: string | null,"site_checklist"?: Json | null,"spec"?: NonNullable<Json>,"spec_confirmed_at"?: string | null,"spec_confirmed_by"?: string | null,"state": string,"supervisor_id"?: string | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "artwork_version_id"?: string | null,"assignee_id"?: string | null,"cancel_reason"?: string | null,"confirmed_spec"?: Json | null,"contractor_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deliverable_id"?: string | null,"description"?: string | null,"due_date"?: string | null,"expected_cost_lines"?: NonNullable<Json>,"hold_note"?: string | null,"hold_reason"?: string | null,"id"?: string,"kind"?: string,"location"?: string | null,"no_artwork_reason"?: string | null,"notes"?: string | null,"ordered_quantity"?: number | null,"photo_labels"?: (string)[],"priority"?: string,"project_id"?: string | null,"quantity"?: number | null,"received_quantity"?: number | null,"rejected_quantity"?: number | null,"requires_qc"?: never,"reviewer_id"?: string | null,"site_checklist"?: Json | null,"spec"?: NonNullable<Json>,"spec_confirmed_at"?: string | null,"spec_confirmed_by"?: string | null,"state"?: string,"supervisor_id"?: string | null,"title"?: string,"updated_at"?: string
+                    "artwork_version_id"?: string | null,"assignee_id"?: string | null,"cancel_reason"?: string | null,"confirmed_spec"?: Json | null,"contractor_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"cycle_participants"?: (string)[],"deliverable_id"?: string | null,"description"?: string | null,"due_date"?: string | null,"expected_cost_lines"?: NonNullable<Json>,"hold_note"?: string | null,"hold_reason"?: string | null,"id"?: string,"kind"?: string,"location"?: string | null,"no_artwork_reason"?: string | null,"notes"?: string | null,"ordered_quantity"?: number | null,"photo_labels"?: (string)[],"priority"?: string,"project_id"?: string | null,"quantity"?: number | null,"received_quantity"?: number | null,"rejected_quantity"?: number | null,"requires_qc"?: never,"reviewer_id"?: string | null,"site_checklist"?: Json | null,"spec"?: NonNullable<Json>,"spec_confirmed_at"?: string | null,"spec_confirmed_by"?: string | null,"state"?: string,"supervisor_id"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2049,6 +2123,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "work_items_deliverable_id_fkey"
+      columns: ["deliverable_id"]
+isOneToOne: false
+      referencedRelation: "deliverable_quality"
+      referencedColumns: ["deliverable_id"]
     },{
       foreignKeyName: "work_items_deliverable_id_fkey"
       columns: ["deliverable_id"]
@@ -2232,7 +2312,7 @@ isOneToOne: false
                   ]
                 },"contractor_agreement_balances": {
                   Row: {
-                    "accepted": number,"advances": number,"agreed_price": number,"agreement_id": string,"agreement_number": string,"contractor_id": string,"contractor_name": string,"deductions": number,"paid": number,"payable": number,"project_id": string,"project_number": string,"retention": number,"retention_percent": number,"scope": string,"state": string
+                    "accepted": number,"advances": number,"agreed_price": number,"agreement_id": string,"agreement_number": string,"contractor_id": string,"contractor_name": string,"deductions": number,"is_opening": boolean,"paid": number,"payable": number | null,"project_id": string | null,"project_number": string | null,"retention": number,"retention_percent": number,"scope": string,"state": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2308,6 +2388,68 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"deliverable_quality": {
+                  Row: {
+                    "approved_quantity": number | null,"deliverable_id": string,"deliverable_now": number | null,"delivered_quantity": number,"project_id": string,"qc_waived_at": string | null,"qc_waived_by": string | null,"qc_waived_by_name": string | null,"qc_waived_reason": string | null,"quantity": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_accounting"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_finance_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_open_balances"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_deliverables_qc_waived_by_fkey"
+      columns: ["qc_waived_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "project_deliverables_qc_waived_by_fkey"
+      columns: ["qc_waived_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"files_usage": {
                   Row: {
                     "level": string | null,"limit_bytes": number | null,"used_bytes": number,"used_percent": number | null
@@ -2364,6 +2506,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "contractors"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "work_items_deliverable_id_fkey"
+      columns: ["deliverable_id"]
+isOneToOne: false
+      referencedRelation: "deliverable_quality"
+      referencedColumns: ["deliverable_id"]
     },{
       foreignKeyName: "work_items_deliverable_id_fkey"
       columns: ["deliverable_id"]
@@ -2441,6 +2589,14 @@ isOneToOne: false
                 },"open_items": {
                   Row: {
                     "age_days": number | null,"amount": number | null,"item_date": string | null,"open_amount": number | null,"party_id": string | null,"party_type": string | null,"project_id": string | null,"source_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"opening_balance_difference": {
+                  Row: {
+                    "difference": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2526,7 +2682,7 @@ isOneToOne: false
                   ]
                 },"project_accounting": {
                   Row: {
-                    "actual_cost": number,"cheques_pending": number,"client_id": string,"contract_value": number | null,"contractor_advances": number,"contractor_open": number,"cost_contractors": number,"cost_custody": number,"cost_direct": number,"cost_of_sales": number,"cost_suppliers": number,"deposit": number,"expected_cost": number,"finance_state": string | null,"gross_profit": number | null,"is_provisional": boolean | null,"lifecycle": string,"outstanding": number | null,"project_id": string,"project_number": string,"receivable": number,"received": number | null,"revenue": number,"supplier_open": number,"title": string,"work_in_progress": number | null
+                    "actual_cost": number,"cheques_pending": number,"client_id": string,"contract_value": number | null,"contractor_advances": number,"contractor_open": number,"cost_contractors": number,"cost_custody": number,"cost_direct": number,"cost_of_sales": number,"cost_opening": number,"cost_suppliers": number,"deposit": number,"expected_cost": number,"finance_state": string | null,"gross_profit": number | null,"is_provisional": boolean | null,"lifecycle": string,"opening_receivable": number,"outstanding": number | null,"project_id": string,"project_number": string,"receivable": number,"received": number | null,"revenue": number,"supplier_open": number,"title": string,"work_in_progress": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2646,7 +2802,7 @@ isOneToOne: false
                   ]
                 },"projects_list": {
                   Row: {
-                    "client_id": string,"client_name": string,"client_name_search": string | null,"client_number": string,"coordinator_id": string | null,"coordinator_name": string | null,"created_at": string,"current_value": number | null,"deadline": string | null,"designer_id": string | null,"designer_name": string | null,"division": string,"execution_employee_id": string | null,"execution_employee_name": string | null,"id": string,"is_overdue": boolean,"lifecycle": string,"priority": string,"project_number": string,"quotation_id": string,"quotation_number": string,"title": string,"title_search": string | null,"updated_at": string
+                    "client_id": string,"client_name": string,"client_name_search": string | null,"client_number": string,"coordinator_id": string | null,"coordinator_name": string | null,"created_at": string,"current_value": number | null,"deadline": string | null,"designer_id": string | null,"designer_name": string | null,"division": string,"execution_employee_id": string | null,"execution_employee_name": string | null,"id": string,"is_overdue": boolean,"lifecycle": string,"opening_kind": string | null,"priority": string,"project_number": string,"quotation_id": string | null,"quotation_number": string | null,"title": string,"title_search": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2928,6 +3084,12 @@ isOneToOne: false
       foreignKeyName: "work_items_deliverable_id_fkey"
       columns: ["deliverable_id"]
 isOneToOne: false
+      referencedRelation: "deliverable_quality"
+      referencedColumns: ["deliverable_id"]
+    },{
+      foreignKeyName: "work_items_deliverable_id_fkey"
+      columns: ["deliverable_id"]
+isOneToOne: false
       referencedRelation: "project_deliverables"
       referencedColumns: ["id"]
     },{
@@ -3095,6 +3257,11 @@ isOneToOne: false
 "expire_quotation":
 { Args: { "p_quotation_id": string }; Returns: undefined
                            },
+"find_client_duplicates":
+{ Args: { "p_rows": Json }; Returns: {
+              "client_id": string,"client_name": string,"client_number": string,"is_archived": boolean,"matched_on": string,"other_row": number,"row_no": number
+            }[]
+                           },
 "generate_notifications":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -3147,6 +3314,9 @@ isOneToOne: false
 "post_expense":
 { Args: { "p_cash_account_id": string,"p_description"?: string,"p_document_date"?: string,"p_lines": Json,"p_method": string,"p_reference"?: string,"p_request_id": string,"p_warning_reason"?: string }; Returns: string
                            },
+"post_opening_balances":
+{ Args: { "p_go_live_date": string,"p_lines": Json,"p_note"?: string,"p_request_id": string }; Returns: string
+                           },
 "post_other_income":
 { Args: { "p_amount": number,"p_cash_account_id": string,"p_description": string,"p_document_date"?: string,"p_method": string,"p_reference"?: string,"p_request_id": string }; Returns: string
                            },
@@ -3161,6 +3331,9 @@ isOneToOne: false
                            },
 "post_supplier_bill":
 { Args: { "p_description"?: string,"p_document_date"?: string,"p_due_date"?: string,"p_lines": Json,"p_reference"?: string,"p_request_id": string,"p_supplier_id": string,"p_warning_reason"?: string }; Returns: string
+                           },
+"preview_opening_balances":
+{ Args: { "p_go_live_date": string,"p_lines": Json }; Returns: Json
                            },
 "quotation_warnings":
 { Args: { "p_version_id": string }; Returns: (string)[]
@@ -3209,6 +3382,9 @@ isOneToOne: false
                            },
 "reverse_money_document":
 { Args: { "p_document_id": string,"p_reason": string,"p_request_id": string }; Returns: undefined
+                           },
+"reverse_opening_balances":
+{ Args: { "p_opening_id": string,"p_reason": string,"p_request_id": string }; Returns: undefined
                            },
 "review_qc":
 { Args: { "p_cycle_id": string,"p_decision": string,"p_reason"?: string }; Returns: undefined
@@ -3332,6 +3508,9 @@ isOneToOne: false
 "undo_cheque_clearance":
 { Args: { "p_document_id": string,"p_reason": string,"p_request_id": string }; Returns: undefined
                            },
+"unwaive_deliverable_qc":
+{ Args: { "p_deliverable_id": string,"p_reason": string }; Returns: undefined
+                           },
 "update_client":
 { Args: { "p_address"?: string,"p_category"?: string,"p_client_id": string,"p_contact_name"?: string,"p_email"?: string,"p_first_interaction_on"?: string,"p_name": string,"p_notes"?: string,"p_phone"?: string,"p_phone_alt"?: string }; Returns: undefined
                            },
@@ -3358,6 +3537,9 @@ isOneToOne: false
                            },
 "upsert_supplier":
 { Args: { "p_id": string,"p_is_active"?: boolean,"p_name": string,"p_notes"?: string,"p_phone"?: string }; Returns: string
+                           },
+"waive_deliverable_qc":
+{ Args: { "p_deliverable_id": string,"p_reason": string }; Returns: undefined
                            },
 "withdraw_quotation":
 { Args: { "p_quotation_id": string,"p_reason": string }; Returns: undefined
