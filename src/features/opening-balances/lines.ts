@@ -11,7 +11,8 @@ export type Kind =
   | 'partner_current'
   | 'partner_capital'
   | 'fixed_asset'
-  | 'open_project';
+  | 'open_project'
+  | 'stock';
 
 export type PartySource =
   | 'cash_accounts'
@@ -20,6 +21,7 @@ export type PartySource =
   | 'contractors'
   | 'employees'
   | 'partners'
+  | 'materials'
   | null;
 
 export const KINDS: {
@@ -108,6 +110,14 @@ export const KINDS: {
     partyLabel: 'العميل',
     hint: 'اكتب الجزء اللي لسه ما اتسلمش بس، وأي عربون ماسكينه وتكلفة اتصرفت',
   },
+  {
+    kind: 'stock',
+    label: 'مخزون خامة',
+    party: 'materials',
+    partyField: 'material_id',
+    partyLabel: 'الخامة',
+    hint: 'الكمية بوحدة الخامة الأساسية، والقيمة هي إجمالي تكلفة الكمية كلها',
+  },
 ];
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k])) as Record<
   Kind,
@@ -129,6 +139,7 @@ export type Draft = {
   title: string;
   deposit: string;
   cost: string;
+  quantity: string;
   items: DraftItem[];
   /** Set when the line comes from a reversed document: the project already exists and must be named again. */
   projectId?: string;
@@ -152,6 +163,7 @@ export function newDraft(kind: Kind): Draft {
     title: '',
     deposit: '',
     cost: '',
+    quantity: '',
     items: kind === 'open_project' ? [emptyItem()] : [],
   };
 }
@@ -198,6 +210,15 @@ export function toRpcLines(drafts: Draft[]): Converted {
       if (!d.description.trim())
         return { ok: false, error: `سطر ${n}: اكتب وصف الأصل` };
       line.description = d.description.trim();
+    }
+    if (d.kind === 'stock') {
+      const q = d.quantity.trim();
+      if (!QTY.test(q) || Number(q) <= 0)
+        return {
+          ok: false,
+          error: `سطر ${n}: الكمية لازم تكون أكبر من صفر وبحد أقصى 3 أرقام عشرية`,
+        };
+      line.quantity = Number(q);
     }
     if (d.kind === 'open_project') {
       const dep = money(d.deposit, 'العربون', n, { optional: true });
@@ -271,6 +292,8 @@ export function fromSaved(saved: unknown): Draft[] {
     const f = KIND[kind].partyField;
     if (f && typeof l[f] === 'string') d.party = l[f] as string;
     if (kind === 'fixed_asset') d.description = String(l.description ?? '');
+    if (kind === 'stock')
+      d.quantity = l.quantity != null ? String(l.quantity) : '';
     if (kind === 'open_project') {
       d.deposit = l.deposit ? toText(l.deposit) : '';
       d.cost = l.cost_to_date ? toText(l.cost_to_date) : '';

@@ -142,7 +142,7 @@ export function SupplierBillForm({ lk, onClose, onDone, supplierId }: P) {
         lines={lines}
         setLines={setLines}
         lk={lk}
-        kinds={['project_cost', 'operating_expense', 'equipment']}
+        kinds={['project_cost', 'operating_expense', 'equipment', 'stock']}
       />
       {dn(d)}
     </PostDialog>
@@ -250,7 +250,7 @@ export function ExpenseForm({ lk, onClose, onDone }: P) {
         lines={lines}
         setLines={setLines}
         lk={lk}
-        kinds={['operating_expense', 'equipment', 'project_cost']}
+        kinds={['operating_expense', 'equipment', 'project_cost', 'stock']}
       />
       <MethodFields v={m} set={setM} lk={lk} />
       {dn(d)}

@@ -226,7 +226,7 @@ export async function projectReport(
   return { sheets, name: `${p.project_number} ${p.title}`, skipped };
 }
 
-/** Audit pack for entry dates [from, to] (YYYY-MM-DD). stock_movements does not exist yet: no stock sheet. */
+/** Audit pack for entry dates [from, to] (YYYY-MM-DD). The stock sheet lists every stock movement of the period. */
 export function auditPackSheets(from: string, to: string): SheetSource[] {
   const money = (type: string) => () =>
     supabase
@@ -328,6 +328,42 @@ export function auditPackSheets(from: string, to: string): SheetSource[] {
       fetchPage: paged(() =>
         supabase.from('projects_list').select('*').order('project_number'),
       ),
+    },
+    {
+      name: 'حركة المخزون',
+      columns: [
+        { key: 'seq', header: '#', type: 'number' },
+        { key: 'movement_date', header: 'التاريخ', type: 'date' },
+        { key: 'material_name', header: 'الخامة' },
+        { key: 'kind', header: 'النوع' },
+        { key: 'quantity', header: 'الكمية', type: 'number' },
+        { key: 'value', header: 'القيمة', type: 'money' },
+        { key: 'quantity_after', header: 'الكمية بعدها', type: 'number' },
+        { key: 'value_after', header: 'القيمة بعدها', type: 'money' },
+        { key: 'project_number', header: 'المشروع' },
+        { key: 'reason', header: 'السبب' },
+        { key: 'created_at', header: 'وقت التسجيل', type: 'datetime' },
+      ],
+      fetchPage: async (off, limit) => {
+        const { data, error } = await supabase
+          .from('stock_movements')
+          .select(
+            'seq,movement_date,kind,quantity,value,quantity_after,value_after,reason,created_at,materials(name),projects(project_number)',
+          )
+          .gte('movement_date', from)
+          .lte('movement_date', to)
+          .order('seq')
+          .range(off, off + limit - 1);
+        if (error) throw error;
+        return (data ?? []).map((m) => ({
+          ...m,
+          material_name: (m.materials as unknown as { name: string } | null)
+            ?.name,
+          project_number: (
+            m.projects as unknown as { project_number: string } | null
+          )?.project_number,
+        }));
+      },
     },
     {
       name: 'فهرس الملفات',

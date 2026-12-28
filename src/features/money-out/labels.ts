@@ -29,6 +29,7 @@ export const LINE_KIND_AR: Record<string, string> = {
   project_cost: 'تكلفة مشروع',
   operating_expense: 'مصروف تشغيل',
   equipment: 'معدات',
+  stock: 'مخزون خامة',
   cash_returned: 'نقدية مرتجعة',
 };
 export const AGREEMENT_STATE_AR: Record<string, string> = {

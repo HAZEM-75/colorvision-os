@@ -61,6 +61,10 @@ begin
   if exists (select 1 from public.journal_entries e where not exists (select 1 from public.journal_lines l where l.entry_id = e.id)) then
     raise exception 'A journal entry has no lines';
   end if;
+  if (select coalesce(sum(debit - credit), 0) from public.journal_lines where account_code = '1200')
+      <> (select coalesce(sum(value), 0) from public.stock_levels) then
+    raise exception 'The value of the stock does not match account 1200';
+  end if;
   if exists (select 1 from public.profiles p where not exists (select 1 from auth.users u where u.id = p.id)) then
     raise exception 'A user has no login account';
   end if;

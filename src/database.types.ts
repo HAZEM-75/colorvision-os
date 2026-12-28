@@ -883,16 +883,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"money_document_lines": {
+                },"material_units": {
                   Row: {
-                    "amount": number,"description": string | null,"document_id": string,"expense_category_id": string | null,"id": string,"kind": string,"line_no": number,"project_id": string | null
+                    "created_at": string,"factor": number,"id": string,"material_id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"description"?: string | null,"document_id": string,"expense_category_id"?: string | null,"id"?: string,"kind": string,"line_no": number,"project_id"?: string | null
+                    "created_at"?: string,"factor": number,"id"?: string,"material_id": string,"name": string
                   }
                   Update: {
-                    "amount"?: number,"description"?: string | null,"document_id"?: string,"expense_category_id"?: string | null,"id"?: string,"kind"?: string,"line_no"?: number,"project_id"?: string | null
+                    "created_at"?: string,"factor"?: number,"id"?: string,"material_id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "material_units_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "material_stock"
+      referencedColumns: ["material_id"]
+    },{
+      foreignKeyName: "material_units_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materials"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"materials": {
+                  Row: {
+                    "base_unit": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"location": string | null,"material_number": string,"min_level": number,"name": string,"name_search": string | null,"notes": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_unit": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"location"?: string | null,"material_number": string,"min_level"?: number,"name": string,"name_search"?: never,"notes"?: string | null
+                  }
+                  Update: {
+                    "base_unit"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"location"?: string | null,"material_number"?: string,"min_level"?: number,"name"?: string,"name_search"?: never,"notes"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "materials_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "materials_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"money_document_lines": {
+                  Row: {
+                    "amount": number,"description": string | null,"document_id": string,"expense_category_id": string | null,"id": string,"kind": string,"line_no": number,"material_id": string | null,"project_id": string | null,"quantity": number | null,"unit_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"description"?: string | null,"document_id": string,"expense_category_id"?: string | null,"id"?: string,"kind": string,"line_no": number,"material_id"?: string | null,"project_id"?: string | null,"quantity"?: number | null,"unit_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"description"?: string | null,"document_id"?: string,"expense_category_id"?: string | null,"id"?: string,"kind"?: string,"line_no"?: number,"material_id"?: string | null,"project_id"?: string | null,"quantity"?: number | null,"unit_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -912,6 +964,18 @@ isOneToOne: false
       columns: ["expense_category_id"]
 isOneToOne: false
       referencedRelation: "expense_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "money_document_lines_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "material_stock"
+      referencedColumns: ["material_id"]
+    },{
+      foreignKeyName: "money_document_lines_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materials"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "money_document_lines_project_id_fkey"
@@ -954,6 +1018,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "projects_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "money_document_lines_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "material_units"
       referencedColumns: ["id"]
     }
                   ]
@@ -2011,6 +2081,210 @@ isOneToOne: false
       referencedColumns: ["division"]
     }
                   ]
+                },"stock_levels": {
+                  Row: {
+                    "material_id": string,"quantity": number,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "material_id": string,"quantity"?: number,"value"?: number
+                  }
+                  Update: {
+                    "material_id"?: string,"quantity"?: number,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_levels_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: true
+      referencedRelation: "material_stock"
+      referencedColumns: ["material_id"]
+    },{
+      foreignKeyName: "stock_levels_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: true
+      referencedRelation: "materials"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_movements": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"document_id": string | null,"document_line_id": string | null,"from_location": string | null,"id": string,"kind": string,"material_id": string,"movement_date": string,"note": string | null,"opening_id": string | null,"project_id": string | null,"quantity": number,"quantity_after": number,"reason": string | null,"request_id": string | null,"return_of": string | null,"reverses": string | null,"seq": number,"to_location": string | null,"unit_cost": number | null,"value": number,"value_after": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"document_id"?: string | null,"document_line_id"?: string | null,"from_location"?: string | null,"id"?: string,"kind": string,"material_id": string,"movement_date": string,"note"?: string | null,"opening_id"?: string | null,"project_id"?: string | null,"quantity": number,"quantity_after": number,"reason"?: string | null,"request_id"?: string | null,"return_of"?: string | null,"reverses"?: string | null,"seq"?: never,"to_location"?: string | null,"unit_cost"?: number | null,"value": number,"value_after": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"document_id"?: string | null,"document_line_id"?: string | null,"from_location"?: string | null,"id"?: string,"kind"?: string,"material_id"?: string,"movement_date"?: string,"note"?: string | null,"opening_id"?: string | null,"project_id"?: string | null,"quantity"?: number,"quantity_after"?: number,"reason"?: string | null,"request_id"?: string | null,"return_of"?: string | null,"reverses"?: string | null,"seq"?: never,"to_location"?: string | null,"unit_cost"?: number | null,"value"?: number,"value_after"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_movements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "stock_movements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "cheques"
+      referencedColumns: ["document_id"]
+    },{
+      foreignKeyName: "stock_movements_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "money_documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_document_line_id_fkey"
+      columns: ["document_line_id"]
+isOneToOne: false
+      referencedRelation: "money_document_lines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "material_stock"
+      referencedColumns: ["material_id"]
+    },{
+      foreignKeyName: "stock_movements_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materials"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_accounting"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "stock_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_finance_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "stock_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_open_balances"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "stock_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "stock_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "stock_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_return_of_fkey"
+      columns: ["return_of"]
+isOneToOne: false
+      referencedRelation: "stock_movements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_reverses_fkey"
+      columns: ["reverses"]
+isOneToOne: false
+      referencedRelation: "stock_movements"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"supplier_claims": {
+                  Row: {
+                    "amount": number | null,"claim_number": string,"closed_at": string | null,"closed_by": string | null,"closing_note": string | null,"created_at": string,"created_by": string | null,"description": string,"id": string,"rejected_quantity": number,"state": string,"supplier_id": string,"work_item_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"claim_number": string,"closed_at"?: string | null,"closed_by"?: string | null,"closing_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"description": string,"id"?: string,"rejected_quantity": number,"state"?: string,"supplier_id": string,"work_item_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number | null,"claim_number"?: string,"closed_at"?: string | null,"closed_by"?: string | null,"closing_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"rejected_quantity"?: number,"state"?: string,"supplier_id"?: string,"work_item_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "supplier_claims_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "supplier_claims_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_claims_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "supplier_claims_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_claims_supplier_id_fkey"
+      columns: ["supplier_id"]
+isOneToOne: false
+      referencedRelation: "supplier_balances"
+      referencedColumns: ["supplier_id"]
+    },{
+      foreignKeyName: "supplier_claims_supplier_id_fkey"
+      columns: ["supplier_id"]
+isOneToOne: false
+      referencedRelation: "suppliers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_claims_work_item_id_fkey"
+      columns: ["work_item_id"]
+isOneToOne: false
+      referencedRelation: "my_work_today"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_claims_work_item_id_fkey"
+      columns: ["work_item_id"]
+isOneToOne: false
+      referencedRelation: "work_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_claims_work_item_id_fkey"
+      columns: ["work_item_id"]
+isOneToOne: false
+      referencedRelation: "work_items_list"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"suppliers": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"name_search": string | null,"notes": string | null,"phone": string | null,"supplier_number": string
@@ -2453,6 +2727,46 @@ isOneToOne: false
                 },"files_usage": {
                   Row: {
                     "level": string | null,"limit_bytes": number | null,"used_bytes": number,"used_percent": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"material_recent_prices": {
+                  Row: {
+                    "change_percent": number | null,"doc_number": string,"material_id": string,"movement_date": string,"previous_price": number | null,"recency": number | null,"seq": number,"supplier_id": string | null,"supplier_name": string | null,"unit_price": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "money_documents_supplier_id_fkey"
+      columns: ["supplier_id"]
+isOneToOne: false
+      referencedRelation: "supplier_balances"
+      referencedColumns: ["supplier_id"]
+    },{
+      foreignKeyName: "money_documents_supplier_id_fkey"
+      columns: ["supplier_id"]
+isOneToOne: false
+      referencedRelation: "suppliers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "material_stock"
+      referencedColumns: ["material_id"]
+    },{
+      foreignKeyName: "stock_movements_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materials"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"material_stock": {
+                  Row: {
+                    "average_cost": number | null,"base_unit": string,"is_active": boolean,"is_low": boolean | null,"location": string | null,"material_id": string,"material_number": string,"min_level": number,"name": string,"notes": string | null,"quantity": number,"shortage": number | null,"value": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -3016,6 +3330,14 @@ isOneToOne: false
       referencedColumns: ["division"]
     }
                   ]
+                },"stock_ledger_check": {
+                  Row: {
+                    "difference": number | null,"ledger_1200": number,"stock_value": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
                 },"supplier_balances": {
                   Row: {
                     "advances": number,"cheques_issued": number,"is_active": boolean,"name": string,"payable": number,"supplier_id": string,"supplier_number": string
@@ -3183,6 +3505,9 @@ isOneToOne: false
 "add_qc_photo":
 { Args: { "p_file_id": string,"p_label"?: string,"p_work_item_id": string }; Returns: string
                            },
+"adjust_stock":
+{ Args: { "p_counted_quantity": number,"p_date"?: string,"p_material_id": string,"p_reason": string,"p_request_id": string,"p_total_value"?: number,"p_unit_id"?: string }; Returns: string
+                           },
 "apply_advance":
 { Args: { "p_agreement_id"?: string,"p_amount": number,"p_description"?: string,"p_document_date"?: string,"p_request_id": string,"p_supplier_id"?: string }; Returns: string
                            },
@@ -3216,6 +3541,9 @@ isOneToOne: false
 "close_period":
 { Args: { "p_month": string }; Returns: undefined
                            },
+"close_supplier_claim":
+{ Args: { "p_claim_id": string,"p_note": string,"p_state": string }; Returns: undefined
+                           },
 "confirm_delivery":
 { Args: { "p_delivered_on"?: string,"p_lines": Json,"p_note"?: string,"p_project_id": string,"p_proof_file_id"?: string,"p_recipient": string,"p_request_id": string }; Returns: string
                            },
@@ -3242,6 +3570,9 @@ isOneToOne: false
                            },
 "create_quotation_version":
 { Args: { "p_quotation_id": string }; Returns: string
+                           },
+"create_supplier_claim":
+{ Args: { "p_amount"?: number,"p_description": string,"p_rejected_quantity": number,"p_supplier_id": string,"p_work_item_id"?: string }; Returns: string
                            },
 "create_work_item":
 { Args: { "p_assignee_id"?: string,"p_contractor_id"?: string,"p_deliverable_id"?: string,"p_description"?: string,"p_due_date"?: string,"p_kind": string,"p_location"?: string,"p_notes"?: string,"p_photo_labels"?: (string)[],"p_priority"?: string,"p_project_id"?: string,"p_quantity"?: number,"p_reviewer_id"?: string,"p_spec"?: Json,"p_supervisor_id"?: string,"p_title": string }; Returns: string
@@ -3281,6 +3612,9 @@ isOneToOne: false
                            },
 "is_active_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"issue_stock":
+{ Args: { "p_date"?: string,"p_material_id": string,"p_note"?: string,"p_project_id": string,"p_quantity": number,"p_request_id": string,"p_unit_id"?: string }; Returns: string
                            },
 "keep_project_deposit":
 { Args: { "p_amount"?: number,"p_project_id": string,"p_reason": string,"p_request_id": string }; Returns: string
@@ -3373,6 +3707,9 @@ isOneToOne: false
                            },
 "request_revision":
 { Args: { "p_note": string,"p_quotation_id": string }; Returns: undefined
+                           },
+"return_stock":
+{ Args: { "p_date"?: string,"p_issue_id": string,"p_note"?: string,"p_quantity": number,"p_request_id": string,"p_unit_id"?: string }; Returns: string
                            },
 "reverse_delivery":
 { Args: { "p_delivery_id": string,"p_reason": string,"p_request_id": string }; Returns: undefined
@@ -3472,6 +3809,9 @@ isOneToOne: false
 "set_division_rules":
 { Args: { "p_division": string,"p_min_charge"?: number,"p_min_margin_percent"?: number,"p_setup_charge"?: number }; Returns: undefined
                            },
+"set_material_unit":
+{ Args: { "p_factor": number,"p_material_id": string,"p_name": string }; Returns: string
+                           },
 "set_project_lifecycle":
 { Args: { "p_project_id": string,"p_reason"?: string,"p_to": string }; Returns: undefined
                            },
@@ -3501,6 +3841,9 @@ isOneToOne: false
                            },
 "transfer_cash":
 { Args: { "p_amount": number,"p_description"?: string,"p_document_date"?: string,"p_from_cash_account_id": string,"p_reference"?: string,"p_request_id": string,"p_to_cash_account_id": string,"p_warning_reason"?: string }; Returns: string
+                           },
+"transfer_stock":
+{ Args: { "p_date"?: string,"p_material_id": string,"p_note"?: string,"p_request_id": string,"p_to_location": string }; Returns: string
                            },
 "unarchive_client":
 { Args: { "p_client_id": string }; Returns: undefined
@@ -3532,6 +3875,9 @@ isOneToOne: false
 "upsert_expense_category":
 { Args: { "p_id": string,"p_is_active": boolean,"p_name": string }; Returns: string
                            },
+"upsert_material":
+{ Args: { "p_base_unit": string,"p_id": string,"p_is_active"?: boolean,"p_location"?: string,"p_min_level"?: number,"p_name": string,"p_notes"?: string }; Returns: string
+                           },
 "upsert_partner":
 { Args: { "p_id": string,"p_is_active": boolean,"p_name": string,"p_notes": string,"p_sort_order": number }; Returns: string
                            },
@@ -3540,6 +3886,9 @@ isOneToOne: false
                            },
 "waive_deliverable_qc":
 { Args: { "p_deliverable_id": string,"p_reason": string }; Returns: undefined
+                           },
+"waste_stock":
+{ Args: { "p_date"?: string,"p_material_id": string,"p_note"?: string,"p_project_id"?: string,"p_quantity": number,"p_reason"?: string,"p_request_id": string,"p_unit_id"?: string }; Returns: string
                            },
 "withdraw_quotation":
 { Args: { "p_quotation_id": string,"p_reason": string }; Returns: undefined

@@ -4,6 +4,7 @@ import { DateField, Select, TextInput } from '../../components/Field';
 import { MoneyInput } from '../../components/MoneyInput';
 import { parseMoney } from '../../lib/money';
 import { todayCairo } from '../../lib/dates';
+import { parseQuantity } from '../inventory/pure';
 import { LINE_KIND_AR, METHOD_AR, opts } from './labels';
 import { activeOf, type Lookups } from './lookups';
 
@@ -140,6 +141,9 @@ export type Line = {
   category: string;
   amount: string;
   description: string;
+  material: string;
+  quantity: string;
+  unit: string;
 };
 export const newLine = (kind: string): Line => ({
   kind,
@@ -147,6 +151,9 @@ export const newLine = (kind: string): Line => ({
   category: '',
   amount: '',
   description: '',
+  material: '',
+  quantity: '',
+  unit: '',
 });
 
 /** Lines for bills, expenses and custody settlements. Returns jsonb lines or an Arabic error. */
@@ -162,8 +169,21 @@ export function buildLines(
       return { error: `${n}اختار المشروع` };
     if (l.kind === 'operating_expense' && !l.category)
       return { error: `${n}اختار تصنيف المصروف` };
+    let quantity: number | undefined;
+    if (l.kind === 'stock') {
+      if (!l.material) return { error: `${n}اختار الخامة` };
+      const q = parseQuantity(l.quantity);
+      if (q === null)
+        return {
+          error: `${n}الكمية لازم تكون أكبر من صفر وبحد أقصى 3 أرقام عشرية`,
+        };
+      quantity = q;
+    }
     out.push({
       kind: l.kind,
+      material_id: l.kind === 'stock' ? l.material : undefined,
+      quantity,
+      unit_id: l.kind === 'stock' && l.unit ? l.unit : undefined,
       amount: Number(amt),
       project_id: l.kind === 'project_cost' ? l.project : undefined,
       expense_category_id: l.category || undefined,
@@ -206,6 +226,37 @@ export function LinesEditor({
               placeholder="اختار"
               options={opts(activeOf(lk.projects))}
             />
+          )}
+          {l.kind === 'stock' && (
+            <>
+              <Select
+                label="الخامة"
+                required
+                value={l.material}
+                onChange={(material) => upd(i, { material, unit: '' })}
+                placeholder="اختار"
+                options={opts(activeOf(lk.materials))}
+              />
+              <TextInput
+                label="الكمية"
+                required
+                value={l.quantity}
+                onChange={(quantity) => upd(i, { quantity })}
+                inputMode="decimal"
+                ltr
+              />
+              {lk.units.some((u) => u.materialId === l.material) && (
+                <Select
+                  label="الوحدة"
+                  value={l.unit}
+                  onChange={(unit) => upd(i, { unit })}
+                  placeholder="الوحدة الأساسية"
+                  options={lk.units
+                    .filter((u) => u.materialId === l.material)
+                    .map((u) => ({ value: u.id, label: u.label }))}
+                />
+              )}
+            </>
           )}
           {(l.kind === 'operating_expense' || l.kind === 'equipment') && (
             <Select

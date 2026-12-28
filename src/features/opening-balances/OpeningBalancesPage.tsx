@@ -78,7 +78,19 @@ async function loadParties(): Promise<Parties> {
       ),
     ]);
   const employees = staff.map((r) => ({ id: r.id, name: r.display_name_ar }));
+  const materials = await unwrap<
+    { id: string; name: string; base_unit: string }[]
+  >(
+    supabase
+      .from('materials')
+      .select('id,name,base_unit')
+      .order('name')
+      .limit(2000),
+  ).then((rows) =>
+    rows.map((r) => ({ id: r.id, name: `${r.name} (${r.base_unit})` })),
+  );
   return {
+    materials,
     cash_accounts,
     clients,
     suppliers,
@@ -229,6 +241,9 @@ function LinesList({
               {k.label}
               {who ? ` · ${who}` : ''}
               {l.kind === 'fixed_asset' ? ` · ${String(l.description)}` : ''}
+              {l.kind === 'stock' && l.quantity != null
+                ? ` · الكمية ${String(l.quantity)}`
+                : ''}
               {l.kind === 'open_project' && l.title
                 ? ` · ${String(l.title)}`
                 : ''}
@@ -495,6 +510,15 @@ function LineEditor({
           مشروع موجود من المستند المعكوس: {d.title || 'مشروع شغّال'}. هيتسجّل بنفس
           العربون والتكلفة تحت.
         </p>
+      )}
+      {d.kind === 'stock' && (
+        <TextInput
+          label="الكمية"
+          value={d.quantity}
+          onChange={(v) => onChange({ quantity: v })}
+          inputMode="decimal"
+          ltr
+        />
       )}
       {d.kind === 'fixed_asset' && (
         <TextInput

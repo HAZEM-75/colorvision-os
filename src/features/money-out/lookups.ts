@@ -7,7 +7,7 @@ type Row = { id: string; label: string; active: boolean };
 /** One load of every picker list. Inactive rows stay in `names` for old documents but not in the pickers. */
 export function useLookups() {
   const q = useQuery(async () => {
-    const [s, c, ca, ec, pr, em, pa, ag] = await Promise.all([
+    const [s, c, ca, ec, pr, em, pa, ag, mt, mu] = await Promise.all([
       unwrap(supabase.from('suppliers').select('id,name,is_active')),
       unwrap(supabase.from('contractors').select('id,name,is_active')),
       unwrap(supabase.from('cash_accounts').select('id,name,is_active')),
@@ -18,6 +18,10 @@ export function useLookups() {
       unwrap(supabase.from('profiles').select('id,display_name_ar,is_active')),
       unwrap(supabase.from('partners').select('id,name,is_active')),
       unwrap(supabase.from('contractor_agreement_balances').select('*')),
+      unwrap(supabase.from('materials').select('id,name,base_unit,is_active')),
+      unwrap(
+        supabase.from('material_units').select('id,material_id,name,factor'),
+      ),
     ]);
     const named = (
       l: { id: string; name: string; is_active: boolean }[],
@@ -42,7 +46,22 @@ export function useLookups() {
       label: `${a.agreement_number} · ${a.contractor_name} · ${a.project_number}`,
       active: a.state === 'active',
     }));
+    const materials: Row[] = mt
+      .map((m) => ({
+        id: m.id,
+        label: `${m.name} (${m.base_unit})`,
+        active: m.is_active,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'ar'));
+    const units = mu.map((u) => ({
+      id: u.id,
+      materialId: u.material_id,
+      active: true,
+      label: `${u.name} (= ${Number(u.factor)})`,
+    }));
     return {
+      materials,
+      units,
       suppliers: named(s),
       contractors: named(c),
       cashAccounts: named(ca),
