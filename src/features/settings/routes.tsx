@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
-import { SettingsPage } from './SettingsPage';
+import { lazyPage } from '../../app/lazyPage';
+
+const SettingsPage = lazyPage(() => import('./SettingsPage'), 'SettingsPage');
 
 export const routes: RouteObject[] = [
   { path: '/settings', element: <SettingsPage /> },

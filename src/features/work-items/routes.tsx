@@ -1,7 +1,15 @@
 import type { RouteObject } from 'react-router';
-import { WorkItemsPage } from './WorkItemsPage';
-import { WorkItemFormPage } from './WorkItemFormPage';
-import { WorkItemPage } from './WorkItemPage';
+import { lazyPage } from '../../app/lazyPage';
+
+const WorkItemsPage = lazyPage(
+  () => import('./WorkItemsPage'),
+  'WorkItemsPage',
+);
+const WorkItemFormPage = lazyPage(
+  () => import('./WorkItemFormPage'),
+  'WorkItemFormPage',
+);
+const WorkItemPage = lazyPage(() => import('./WorkItemPage'), 'WorkItemPage');
 
 const PAGES = [
   ['design', 'تصميم', 'أوامر التصميم: النسخ المبعوتة وردّ العميل.'],

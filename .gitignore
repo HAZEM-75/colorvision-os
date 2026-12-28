@@ -10,3 +10,5 @@ supabase/.branches
 tsconfig.tsbuildinfo
 playwright-report
 test-results
+backups
+*.cvbackup

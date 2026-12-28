@@ -42,7 +42,11 @@ self.addEventListener('fetch', (e) => {
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            if (res.ok) {
+            // A missing asset is answered with the HTML page: never keep that under the asset's name.
+            if (
+              res.ok &&
+              !res.headers.get('content-type')?.includes('text/html')
+            ) {
               const copy = res.clone();
               caches.open(CACHE).then((c) => c.put(req, copy));
             }

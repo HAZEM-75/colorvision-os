@@ -98,7 +98,22 @@ export async function newProject(
     `select public.accept_quotation($1, 'phone', 'test') as v`,
     [q],
   );
-  return call(c, user, `select public.convert_quotation_to_project($1) as v`, [
-    q,
-  ]);
+  const project = await call(
+    c,
+    user,
+    `select public.convert_quotation_to_project($1) as v`,
+    [q],
+  );
+  await waiveQuality(c, user, project);
+  return project;
 }
+
+/** These tests are about money: every deliverable gets the written "no review needed" waiver. */
+export const waiveQuality = (c: Client, user: string, project: string) =>
+  call(
+    c,
+    user,
+    `select count(public.waive_deliverable_qc(id, 'test')) as v from public.project_deliverables
+     where project_id = $1 and qc_waived_at is null`,
+    [project],
+  );

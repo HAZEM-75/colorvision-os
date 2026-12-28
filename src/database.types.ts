@@ -79,6 +79,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"backup_runs": {
+                  Row: {
+                    "finished_at": string,"id": string,"manifest_sha256": string | null,"note": string | null,"ok": boolean,"size_bytes": number | null,"started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "finished_at"?: string,"id"?: string,"manifest_sha256"?: string | null,"note"?: string | null,"ok": boolean,"size_bytes"?: number | null,"started_at": string
+                  }
+                  Update: {
+                    "finished_at"?: string,"id"?: string,"manifest_sha256"?: string | null,"note"?: string | null,"ok"?: boolean,"size_bytes"?: number | null,"started_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"capabilities": {
                   Row: {
                     "code": string
@@ -198,6 +212,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "change_orders_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
       referencedColumns: ["project_id"]
     },{
       foreignKeyName: "change_orders_project_id_fkey"
@@ -374,6 +394,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "contractor_agreements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
       referencedColumns: ["project_id"]
     },{
       foreignKeyName: "contractor_agreements_project_id_fkey"
@@ -797,6 +823,12 @@ isOneToOne: false
       foreignKeyName: "journal_lines_project_fk"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -898,6 +930,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "money_document_lines_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
       referencedColumns: ["project_id"]
     },{
       foreignKeyName: "money_document_lines_project_id_fkey"
@@ -1067,6 +1105,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"notifications": {
+                  Row: {
+                    "body": string | null,"created_at": string,"day": string,"entity_id": string,"entity_type": string,"id": string,"kind": string,"read_at": string | null,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"day": string,"entity_id": string,"entity_type": string,"id"?: string,"kind": string,"read_at"?: string | null,"title": string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"day"?: string,"entity_id"?: string,"entity_type"?: string,"id"?: string,"kind"?: string,"read_at"?: string | null,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "custody_balances"
+      referencedColumns: ["employee_id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"partner_share_versions": {
                   Row: {
                     "effective_from": string,"id": string,"partner_id": string,"shares": number
@@ -1173,6 +1237,12 @@ isOneToOne: false
       foreignKeyName: "project_activity_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_activity_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -1267,6 +1337,12 @@ isOneToOne: true
       foreignKeyName: "project_contracts_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: true
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_contracts_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: true
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -1335,6 +1411,12 @@ isOneToOne: false
       foreignKeyName: "project_deliverables_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_deliverables_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -1392,6 +1474,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_deliveries_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
       referencedColumns: ["project_id"]
     },{
       foreignKeyName: "project_deliveries_project_id_fkey"
@@ -1995,6 +2083,12 @@ isOneToOne: false
       foreignKeyName: "work_items_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "work_items_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -2182,6 +2276,12 @@ isOneToOne: false
       foreignKeyName: "contractor_agreements_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "contractor_agreements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -2298,6 +2398,12 @@ isOneToOne: false
       foreignKeyName: "work_items_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "work_items_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -2331,6 +2437,22 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"open_items": {
+                  Row: {
+                    "age_days": number | null,"amount": number | null,"item_date": string | null,"open_amount": number | null,"party_id": string | null,"party_type": string | null,"project_id": string | null,"source_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"party_aging": {
+                  Row: {
+                    "cheques": number | null,"d0_30": number,"d31_60": number,"d61_90": number,"d90_plus": number,"oldest_days": number | null,"on_account": number | null,"party_id": string | null,"party_name": string | null,"party_number": string | null,"party_type": string | null,"retention": number | null,"total": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
                   ]
                 },"party_statement": {
                   Row: {
@@ -2373,6 +2495,12 @@ isOneToOne: false
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
       referencedColumns: ["project_id"]
     },{
       foreignKeyName: "journal_lines_project_fk"
@@ -2450,6 +2578,12 @@ isOneToOne: true
       foreignKeyName: "project_contracts_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: true
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "project_contracts_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: true
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -2483,6 +2617,32 @@ isOneToOne: true
                   ComputedFields: never
                   Relationships: [
                     
+                  ]
+                },"project_profitability": {
+                  Row: {
+                    "actual_cost": number,"client_id": string,"client_name": string,"client_name_search": string | null,"contract_value": number | null,"cost_of_sales": number,"created_at": string,"division": string,"expected_cost": number,"expected_cost_missing": boolean,"expected_profit": number | null,"gross_profit": number | null,"is_provisional": boolean | null,"lifecycle": string,"project_id": string,"project_number": string,"revenue": number,"title": string,"title_search": string | null,"work_in_progress": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "projects_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_division_fkey"
+      columns: ["division"]
+isOneToOne: false
+      referencedRelation: "division_rules"
+      referencedColumns: ["division"]
+    }
                   ]
                 },"projects_list": {
                   Row: {
@@ -2798,6 +2958,12 @@ isOneToOne: false
       foreignKeyName: "work_items_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "work_items_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
@@ -2835,7 +3001,12 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "accept_contractor_work":
+            "abandoned_uploads":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"file_id": string,"has_bytes": boolean,"state": string,"storage_path": string
+            }[]
+                           },
+"accept_contractor_work":
 { Args: { "p_agreement_id": string,"p_amount": number,"p_deduction"?: number,"p_deduction_reason"?: string,"p_description"?: string,"p_document_date"?: string,"p_request_id": string }; Returns: string
                            },
 "accept_quotation":
@@ -2858,6 +3029,9 @@ isOneToOne: false
                            },
 "approve_change_order":
 { Args: { "p_approved_at"?: string,"p_channel": string,"p_contact_name": string,"p_id": string,"p_note"?: string,"p_proof_file_id"?: string }; Returns: string
+                           },
+"archive_abandoned_uploads":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "archive_client":
 { Args: { "p_client_id": string,"p_reason": string }; Returns: undefined
@@ -2910,8 +3084,19 @@ isOneToOne: false
 "create_work_item":
 { Args: { "p_assignee_id"?: string,"p_contractor_id"?: string,"p_deliverable_id"?: string,"p_description"?: string,"p_due_date"?: string,"p_kind": string,"p_location"?: string,"p_notes"?: string,"p_photo_labels"?: (string)[],"p_priority"?: string,"p_project_id"?: string,"p_quantity"?: number,"p_reviewer_id"?: string,"p_spec"?: Json,"p_supervisor_id"?: string,"p_title": string }; Returns: string
                            },
+"dashboard_money":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "available": number,"cheques_issued": number,"cheques_pending": number,"collected": number,"earned": number
+            }[]
+                           },
+"dashboard_operations":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "expire_quotation":
 { Args: { "p_quotation_id": string }; Returns: undefined
+                           },
+"generate_notifications":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_my_session":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -2932,6 +3117,17 @@ isOneToOne: false
                            },
 "keep_project_deposit":
 { Args: { "p_amount"?: number,"p_project_id": string,"p_reason": string,"p_request_id": string }; Returns: string
+                           },
+"last_backup":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "finished_at": string,"is_stale": boolean,"last_run_at": string,"last_run_note": string,"last_run_ok": boolean,"size_bytes": number
+            }[]
+                           },
+"mark_all_read":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"mark_notification_read":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "normalize_arabic":
 { Args: { "p_text": string }; Returns: string
@@ -2969,6 +3165,9 @@ isOneToOne: false
 "quotation_warnings":
 { Args: { "p_version_id": string }; Returns: (string)[]
                            },
+"record_backup_run":
+{ Args: { "p_manifest_sha256"?: string,"p_note"?: string,"p_ok": boolean,"p_size_bytes"?: number,"p_started_at": string }; Returns: string
+                           },
 "record_design_answer":
 { Args: { "p_answer": string,"p_approved_at"?: string,"p_channel"?: string,"p_contact_name"?: string,"p_note"?: string,"p_proof_file_id"?: string,"p_version_id": string }; Returns: string
                            },
@@ -2980,6 +3179,9 @@ isOneToOne: false
                            },
 "record_printing_quantities":
 { Args: { "p_ordered": number,"p_received"?: number,"p_rejected"?: number,"p_work_item_id": string }; Returns: undefined
+                           },
+"refresh_my_notifications":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "reject_change_order":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined

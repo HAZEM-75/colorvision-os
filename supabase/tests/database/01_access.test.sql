@@ -51,7 +51,11 @@ select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     'release_retention', 'give_custody', 'settle_custody', 'post_expense', 'post_other_income', 'post_partner_capital',
     'post_partner_withdrawal', 'transfer_cash', 'reverse_money_document', 'bounce_cheque', 'clear_cheque', 'undo_cheque_clearance',
     -- batch B, deliveries
-    'confirm_delivery', 'reverse_delivery', 'keep_project_deposit'],
+    'confirm_delivery', 'reverse_delivery', 'keep_project_deposit',
+    -- overnight, backup status
+    'last_backup',
+    -- overnight, dashboard and notifications
+    'dashboard_money', 'dashboard_operations', 'refresh_my_notifications', 'mark_notification_read', 'mark_all_read'],
   'browser role can execute only the intended public functions');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions @> array['security_invoker=true'], false)),

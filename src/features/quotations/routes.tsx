@@ -1,7 +1,18 @@
 import type { RouteObject } from 'react-router';
-import { QuotationsPage } from './QuotationsPage';
-import { NewQuotationPage } from './NewQuotationPage';
-import { QuotationPage } from './QuotationPage';
+import { lazyPage } from '../../app/lazyPage';
+
+const QuotationsPage = lazyPage(
+  () => import('./QuotationsPage'),
+  'QuotationsPage',
+);
+const NewQuotationPage = lazyPage(
+  () => import('./NewQuotationPage'),
+  'NewQuotationPage',
+);
+const QuotationPage = lazyPage(
+  () => import('./QuotationPage'),
+  'QuotationPage',
+);
 
 export const routes: RouteObject[] = [
   { path: '/quotations', element: <QuotationsPage /> },

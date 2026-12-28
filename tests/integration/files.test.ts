@@ -103,6 +103,25 @@ test('401 without a user token, 403 for inactive users and temporary passwords',
   expect(await call(body, gone.token)).toMatchObject({ status: 403 });
 });
 
+test('a page of another address is refused', async () => {
+  const from = (Origin: string) =>
+    fetch(`${API_URL}/functions/v1/files`, {
+      method: 'POST',
+      headers: {
+        Origin,
+        apikey: ANON_KEY,
+        Authorization: `Bearer ${user.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ action: 'signed_url', file_id: randomUUID() }),
+    });
+  const refused = await from('https://evil.example');
+  expect(refused.status).toBe(403);
+  expect(await refused.json()).toMatchObject({ code: 'origin_not_allowed' });
+  // Past the origin check: the file does not exist.
+  expect((await from('http://127.0.0.1:5400')).status).toBe(404);
+});
+
 test('upload, confirm, open through a signed URL; no other way in', async () => {
   const bytes = png();
   const sha256 = createHash('sha256').update(bytes).digest('hex');

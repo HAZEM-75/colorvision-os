@@ -4,7 +4,15 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, expect, test } from 'vitest';
 import type { Client } from 'pg';
-import { call, closeAll, connect, hint, newProject, newUser } from './helpers';
+import {
+  call,
+  closeAll,
+  connect,
+  hint,
+  newProject,
+  newUser,
+  waiveQuality,
+} from './helpers';
 
 const SEED = Number(process.env.SEED ?? Date.now() % 1_000_000_000);
 const STEPS = Number(process.env.STEPS ?? 400);
@@ -26,6 +34,8 @@ const REFUSALS = new Set([
   'project_not_active',
   'refund_exceeds_received',
   'reversal_has_dependents',
+  'document_already_paid',
+  'deposit_was_kept',
   'deliverable_below_delivered',
   'deliverable_value_negative',
   'deliverable_zero_quantity_value',
@@ -112,6 +122,7 @@ test('random operations keep every project reconciled', async () => {
     );
     try {
       await rpc(`public.approve_change_order($1, 'phone', 'test')`, [id]);
+      await waiveQuality(c, user, project);
     } catch (e) {
       await rpc(`public.reject_change_order($1, 'test')`, [id]);
       throw e;

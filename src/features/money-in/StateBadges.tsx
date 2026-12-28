@@ -5,7 +5,7 @@ import { useQuery } from '../../lib/useQuery';
 import { StatusBadge } from '../../components/StatusBadge';
 import type { Tone } from '../projects/labels';
 
-const PRODUCTION: Record<string, [string, Tone]> = {
+export const PRODUCTION: Record<string, [string, Tone]> = {
   not_started: ['الإنتاج: لسه ما بدأش', 'neutral'],
   in_progress: ['الإنتاج: شغال', 'info'],
   in_review: ['الإنتاج: في المراجعة', 'info'],

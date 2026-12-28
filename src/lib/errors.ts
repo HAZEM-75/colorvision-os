@@ -51,6 +51,7 @@ const BY_HINT: [RegExp, string][] = [
     'العرض انتهت صلاحيته، لازم تكتب ملاحظة قبل تسجيل الموافقة',
   ],
   [/period_closed/i, 'الشهر مقفول، مينفعش تسجيل بتاريخ فيه'],
+  [/range_invalid/i, 'تاريخ البداية لازم يكون قبل تاريخ النهاية'],
   [/lines_invalid/i, 'في بند غير صحيح، راجع البنود'],
   [
     /deliverable_below_delivered/i,

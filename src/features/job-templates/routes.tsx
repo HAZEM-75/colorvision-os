@@ -1,6 +1,14 @@
 import type { RouteObject } from 'react-router';
-import { JobTemplatesPage } from './JobTemplatesPage';
-import { JobTemplateFormPage } from './JobTemplateFormPage';
+import { lazyPage } from '../../app/lazyPage';
+
+const JobTemplatesPage = lazyPage(
+  () => import('./JobTemplatesPage'),
+  'JobTemplatesPage',
+);
+const JobTemplateFormPage = lazyPage(
+  () => import('./JobTemplateFormPage'),
+  'JobTemplateFormPage',
+);
 
 export const routes: RouteObject[] = [
   { path: '/settings/job-templates', element: <JobTemplatesPage /> },

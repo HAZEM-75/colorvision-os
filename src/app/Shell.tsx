@@ -1,39 +1,123 @@
 /** Shell: sidebar on desktop; top bar + slide-down drawer on phones. Shows only registered pages the user may open. */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../lib/auth';
 import { Button } from '../components/Button';
 import { startUploads } from '../components/files/uploadQueue';
 import { GlobalSearch } from '../features/search/GlobalSearch';
-import { NAV_GROUPS, navItems } from './registry';
+import { NotificationBell } from '../features/notifications/NotificationBell';
+import { PageBoundary } from './PageBoundary';
+import { NAV_GROUPS, navItems, type NavItem } from './registry';
 
-function Nav({ onNavigate }: { onNavigate?: () => void }) {
+/** Most used pages, shown first in the phone menu (search is always in the top bar). The first 5 the user may open. */
+const PHONE_TOP = [
+  '/',
+  '/projects',
+  '/work-items/execution',
+  '/work-items/printing',
+  '/collections',
+  '/quotations',
+];
+
+function NavItemLink({
+  item,
+  active,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <NavLink
+      to={item.path}
+      end={item.path === '/'}
+      onClick={onNavigate}
+      className={`block min-h-11 rounded-ctl px-3 py-2.5 text-sm font-semibold ${active ? 'bg-brand text-on-brand' : 'text-ink hover:bg-brand-soft'}`}
+    >
+      {item.label}
+    </NavLink>
+  );
+}
+
+function NavGroup({
+  label,
+  startOpen,
+  children,
+}: {
+  label: string;
+  startOpen: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <div className="mb-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-11 w-full items-center justify-between rounded-ctl px-3 py-2 text-sm font-bold text-muted hover:bg-bg"
+      >
+        {label}
+        <span aria-hidden="true">{open ? '−' : '+'}</span>
+      </button>
+      {open && children}
+    </div>
+  );
+}
+
+function Nav({
+  phone,
+  onNavigate,
+}: {
+  phone?: boolean;
+  onNavigate?: () => void;
+}) {
   const { can } = useAuth();
   const { pathname } = useLocation();
   const items = navItems.filter((i) => !i.capability || can(i.capability));
+  // Only the most specific menu item is highlighted (e.g. /settings/division-rules, not /settings too).
+  const active = items
+    .filter(
+      (i) =>
+        pathname === i.path ||
+        (i.path !== '/' && pathname.startsWith(i.path + '/')),
+    )
+    .sort((a, b) => b.path.length - a.path.length)[0];
+  // A page without its own item (e.g. /work-items/<id>) still opens the group of its section.
+  const section = pathname.split('/')[1];
+  const activeGroup = (
+    active ?? items.find((i) => i.path.split('/')[1] === section)
+  )?.group;
+  const link = (i: NavItem) => (
+    <NavItemLink
+      key={i.path}
+      item={i}
+      active={i === active}
+      onNavigate={onNavigate}
+    />
+  );
   return (
     <nav aria-label="القائمة الرئيسية">
+      {phone && (
+        <div className="mb-2 border-b border-line pb-2">
+          {PHONE_TOP.flatMap((p) => items.find((i) => i.path === p) ?? [])
+            .slice(0, 5)
+            .map(link)}
+        </div>
+      )}
       {NAV_GROUPS.map((g) => {
         const list = items.filter((i) => i.group === g);
         if (list.length === 0) return null;
+        // The key resets a group when it becomes, or stops being, the group of the open page.
         return (
-          <div key={g} className="mb-4">
-            <p className="mb-1 px-3 text-xs font-bold text-muted">{g}</p>
-            {list.map((i) => (
-              <NavLink
-                key={i.path}
-                to={i.path}
-                end={i.path === '/'}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  // Only the most specific menu item is highlighted (e.g. /settings/division-rules, not /settings too).
-                  `block min-h-11 rounded-ctl px-3 py-2.5 text-sm font-semibold ${isActive && !items.some((o) => o.path.length > i.path.length && o.path.startsWith(i.path + '/') && (pathname === o.path || pathname.startsWith(o.path + '/'))) ? 'bg-brand text-on-brand' : 'text-ink hover:bg-brand-soft'}`
-                }
-              >
-                {i.label}
-              </NavLink>
-            ))}
-          </div>
+          <NavGroup
+            key={`${g}|${g === activeGroup}`}
+            label={g}
+            startOpen={g === activeGroup}
+          >
+            {list.map(link)}
+          </NavGroup>
         );
       })}
     </nav>
@@ -42,6 +126,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Shell() {
   const { me, signOut } = useAuth();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => startUploads(), []); // resume queued file uploads
   return (
@@ -66,6 +151,7 @@ export function Shell() {
             {me?.display_name_ar}
           </span>
           <div className="flex gap-2">
+            <NotificationBell />
             <Button variant="secondary" onClick={() => void signOut()}>
               تسجيل الخروج
             </Button>
@@ -73,11 +159,13 @@ export function Shell() {
         </header>
         {open && (
           <div className="no-print border-b border-line bg-surface p-3 md:hidden">
-            <Nav onNavigate={() => setOpen(false)} />
+            <Nav phone onNavigate={() => setOpen(false)} />
           </div>
         )}
         <main className="mx-auto max-w-6xl p-3 md:p-6">
-          <Outlet />
+          <PageBoundary path={pathname}>
+            <Outlet />
+          </PageBoundary>
         </main>
       </div>
     </div>

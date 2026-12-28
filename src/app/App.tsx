@@ -6,6 +6,7 @@ import { LoadingState } from '../components/States';
 import { Shell } from './Shell';
 import { DisabledScreen } from './DisabledScreen';
 import { shellRoutes, standaloneRoutes } from './registry';
+import { PageBoundary } from './PageBoundary';
 import { UpdatePrompt } from './UpdatePrompt';
 
 /** Sends signed-out users to /login, must-change-password users to /change-password, shows the disabled screen. */
@@ -45,7 +46,9 @@ export function App() {
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <Routes />
+          <PageBoundary>
+            <Routes />
+          </PageBoundary>
           <UpdatePrompt />
         </AuthProvider>
       </ToastProvider>

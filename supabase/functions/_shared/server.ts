@@ -2,6 +2,7 @@
 // Never log request bodies, tokens or caught error objects: they can carry passwords.
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import postgres from 'npm:postgres@3.4.7';
+import { allowedOrigins, corsHeaders, isAllowed } from './cors.ts';
 
 const env = (name: string): string => {
   const value = Deno.env.get(name);
@@ -29,12 +30,8 @@ export class HttpError extends Error {
 }
 export const invalid = (message: string) => new HttpError(400, 'validation', message);
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-const json = (status: number, body: unknown) =>
+const allowed = allowedOrigins(Deno.env.get('APP_ORIGIN'));
+const respond = (cors: Record<string, string>, status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
@@ -84,8 +81,12 @@ export function serve(
   handler: (caller: Caller, body: Body) => Promise<Body>,
 ) {
   Deno.serve(async (req) => {
+    const origin = req.headers.get('Origin');
+    const cors = corsHeaders(origin, allowed);
+    const json = (status: number, body: unknown) => respond(cors, status, body);
     if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
     try {
+      if (!isAllowed(origin, allowed)) throw new HttpError(403, 'origin_not_allowed', 'unknown app address');
       if (req.method !== 'POST') throw invalid('POST only');
       const caller = await verifyCaller(req, options);
       const body = await req.json().catch(() => null);

@@ -34,6 +34,9 @@ create function pg_temp.snap() returns jsonb language sql as $$
 create function pg_temp.finance(p_k text) returns text language sql as $$ select finance_state from public.project_finance_state where project_id = pg_temp.id(p_k) $$;
 create function pg_temp.production(p_k text) returns text language sql as $$
   select production_state from public.project_production_state where project_id = pg_temp.id(p_k) $$;
+-- Owner rule (overnight, part 1.1): without a work item a deliverable needs a written waiver. This file tests the money.
+create function pg_temp.waive(p_k text) returns void language sql as $$
+  select public.waive_deliverable_qc(id, 'test') from public.project_deliverables where project_id = pg_temp.id(p_k) and qc_waived_at is null $$;
 create function pg_temp.project(p_k text, p_lines jsonb, p_discount numeric default null) returns void language plpgsql as $$
 declare
   v_q uuid := public.create_quotation(pg_temp.id('c1'), 'execution', p_k);
@@ -45,6 +48,7 @@ begin
   perform public.send_quotation(v_q, 'test');
   perform public.accept_quotation(v_q, 'phone', 'Ali');
   insert into ids values (p_k, public.convert_quotation_to_project(v_q));
+  perform pg_temp.waive(p_k);
 end $$;
 create function pg_temp.item(p_k text, p_no int) returns uuid language sql as $$
   select id from public.project_deliverables where project_id = pg_temp.id(p_k) and deliverable_no = p_no $$;
@@ -65,6 +69,7 @@ create function pg_temp.cheque(p_k text, p_amount bigint, p_number text) returns
 create function pg_temp.change(p_k text, p_line jsonb) returns void language plpgsql as $$
 begin
   perform public.approve_change_order(public.create_change_order(pg_temp.id(p_k), 'x', jsonb_build_array(p_line)), 'phone', 'Ali');
+  perform pg_temp.waive(p_k);
 end $$;
 create function pg_temp.complete(p_k text) returns void language sql as $$ select public.set_project_lifecycle(pg_temp.id(p_k), 'completed') $$;
 

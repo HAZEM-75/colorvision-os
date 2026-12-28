@@ -127,6 +127,8 @@ select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), 'active
 select throws_ok($$select public.set_project_lifecycle(pg_temp.id('p1'), null, 'x')$$, '55006', null, 'nor to nothing');
 -- Owner rule 7 (2026-12-24): completing needs everything delivered and the money settled.
 select throws_like($$select public.set_project_lifecycle(pg_temp.id('p1'), 'completed')$$, 'not_fully_delivered%', 'not before everything is delivered');
+-- Overnight, part 1.1: a deliverable without a work item needs a written waiver.
+select public.waive_deliverable_qc(id, 'test') from public.project_deliverables where project_id = pg_temp.id('p1');
 select public.confirm_delivery(gen_random_uuid(), pg_temp.id('p1'),
   (select jsonb_agg(jsonb_build_object('deliverable_id', id, 'quantity', quantity)) from public.project_deliverables where project_id = pg_temp.id('p1')), 'Ali');
 select throws_like($$select public.set_project_lifecycle(pg_temp.id('p1'), 'completed')$$, 'not_settled%', 'nor while the client owes');

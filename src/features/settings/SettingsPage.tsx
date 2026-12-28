@@ -4,6 +4,7 @@ import { NamedList } from './NamedList';
 import { CompanyTab } from './CompanyTab';
 import { PartnersTab } from './PartnersTab';
 import { ValuesTab } from './ValuesTab';
+import { BackupTab } from './BackupTab';
 
 const TABS = [
   { id: 'cash', label: 'الخزن والحسابات' },
@@ -11,6 +12,7 @@ const TABS = [
   { id: 'partners', label: 'الشركاء والحصص' },
   { id: 'company', label: 'بيانات الشركة' },
   { id: 'values', label: 'الجودة والضرائب' },
+  { id: 'backup', label: 'النسخ الاحتياطي' },
 ];
 
 export function SettingsPage() {
@@ -57,6 +59,7 @@ export function SettingsPage() {
         {tab === 'partners' && <PartnersTab />}
         {tab === 'company' && <CompanyTab />}
         {tab === 'values' && <ValuesTab />}
+        {tab === 'backup' && <BackupTab />}
       </div>
     </>
   );

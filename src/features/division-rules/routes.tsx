@@ -1,5 +1,10 @@
 import type { RouteObject } from 'react-router';
-import { DivisionRulesPage } from './DivisionRulesPage';
+import { lazyPage } from '../../app/lazyPage';
+
+const DivisionRulesPage = lazyPage(
+  () => import('./DivisionRulesPage'),
+  'DivisionRulesPage',
+);
 
 export const routes: RouteObject[] = [
   { path: '/settings/division-rules', element: <DivisionRulesPage /> },

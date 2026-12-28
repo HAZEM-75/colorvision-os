@@ -1,14 +1,29 @@
 import type { RouteObject } from 'react-router';
-import { AgreementsPage } from './AgreementsPage';
-import { ChequesPage } from './ChequesPage';
-import { DocumentsPage } from './DocumentsPage';
-import { PartiesPage } from './PartiesPage';
-import {
-  CashAccountsPage,
-  CustodyPage,
-  PartnersMoneyPage,
-} from './SimplePages';
-import { StatementPage } from './StatementPage';
+import { lazyPage } from '../../app/lazyPage';
+
+const AgreementsPage = lazyPage(
+  () => import('./AgreementsPage'),
+  'AgreementsPage',
+);
+const ChequesPage = lazyPage(() => import('./ChequesPage'), 'ChequesPage');
+const DocumentsPage = lazyPage(
+  () => import('./DocumentsPage'),
+  'DocumentsPage',
+);
+const PartiesPage = lazyPage(() => import('./PartiesPage'), 'PartiesPage');
+const CashAccountsPage = lazyPage(
+  () => import('./SimplePages'),
+  'CashAccountsPage',
+);
+const CustodyPage = lazyPage(() => import('./SimplePages'), 'CustodyPage');
+const PartnersMoneyPage = lazyPage(
+  () => import('./SimplePages'),
+  'PartnersMoneyPage',
+);
+const StatementPage = lazyPage(
+  () => import('./StatementPage'),
+  'StatementPage',
+);
 
 export const routes: RouteObject[] = [
   { path: '/suppliers', element: <PartiesPage kind="supplier" /> },
