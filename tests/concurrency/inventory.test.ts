@@ -2,23 +2,28 @@
 // Parallel issues of the same material must never take more than is in stock, and ledger and stock must still agree.
 import { randomUUID } from 'node:crypto';
 import { afterAll, expect, test } from 'vitest';
+import type { Client } from 'pg';
 import { call, closeAll, connect, hint, newProject, newUser } from './helpers';
 
 afterAll(closeAll);
+const closeSome = (cs: Client[]) =>
+  Promise.all(cs.map((c) => c.end().catch(() => undefined)));
 
 test('parallel issues of one material never take more than is in stock', async () => {
   const admin = await connect();
+  const setup = await connect(); // sequential setup shares one connection: the local server allows about 100 in all
   const user = await newUser(admin);
   const client = await call(
-    await connect(),
+    setup,
     user,
     `select public.create_client('inventory concurrency') as v`,
   );
   const projects: string[] = [];
   for (let i = 0; i < 3; i++) {
-    const c = await connect();
     projects.push(
-      await newProject(c, user, client, [{ quantity: 10, unit_price: 1000 }]),
+      await newProject(setup, user, client, [
+        { quantity: 10, unit_price: 1000 },
+      ]),
     );
   }
   const before = (
@@ -27,19 +32,19 @@ test('parallel issues of one material never take more than is in stock', async (
     )
   ).rows[0].v as string;
   const material = await call(
-    await connect(),
+    setup,
     user,
     `select public.upsert_material(null, $1, 'pc', 0) as v`,
     [`concurrency ${user}`],
   );
   const supplier = await call(
-    await connect(),
+    setup,
     user,
     `select public.upsert_supplier(null, $1) as v`,
     [`s ${user}`],
   );
   await call(
-    await connect(),
+    setup,
     user,
     `select public.post_supplier_bill($1, $2,
        jsonb_build_array(jsonb_build_object('kind', 'stock', 'material_id', $3::uuid, 'quantity', 100, 'amount', 10000))) as v`,
@@ -64,6 +69,7 @@ test('parallel issues of one material never take more than is in stock', async (
       }
     }),
   );
+  await closeSome(conns);
   expect(results.filter((r) => r === 'ok')).toHaveLength(10);
   expect(results.filter((r) => r === 'negative_stock')).toHaveLength(2);
 
@@ -98,23 +104,24 @@ test('parallel issues of one material never take more than is in stock', async (
 
 test('the same request id issues once', async () => {
   const admin = await connect();
+  const setup = await connect();
   const user = await newUser(admin);
   const client = await call(
-    await connect(),
+    setup,
     user,
     `select public.create_client('inventory idempotency') as v`,
   );
-  const project = await newProject(await connect(), user, client, [
+  const project = await newProject(setup, user, client, [
     { quantity: 10, unit_price: 1000 },
   ]);
   const material = await call(
-    await connect(),
+    setup,
     user,
     `select public.upsert_material(null, $1, 'pc', 0) as v`,
     [`idem ${user}`],
   );
   await call(
-    await connect(),
+    setup,
     user,
     `select public.adjust_stock($1, $2, 50, 'opening count', p_total_value => 5000) as v`,
     [randomUUID(), material],
@@ -132,6 +139,7 @@ test('the same request id issues once', async () => {
       ),
     ),
   );
+  await closeSome(conns);
   expect(new Set(ids).size).toBe(1);
   const level = (
     await admin.query(
