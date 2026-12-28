@@ -61,7 +61,10 @@ select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     'reverse_opening_balances', 'find_client_duplicates',
     -- overnight, inventory
     'upsert_material', 'set_material_unit', 'issue_stock', 'return_stock', 'waste_stock', 'adjust_stock', 'transfer_stock',
-    'create_supplier_claim', 'close_supplier_claim'],
+    'create_supplier_claim', 'close_supplier_claim',
+    -- overnight, profit, closing, distribution, assets
+    'finalise_distribution', 'reverse_distribution', 'correct_partner_share', 'closing_checklist', 'create_fixed_asset',
+    'set_asset_useful_life', 'run_depreciation', 'reverse_depreciation'],
   'browser role can execute only the intended public functions');
 select is((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions @> array['security_invoker=true'], false)),
