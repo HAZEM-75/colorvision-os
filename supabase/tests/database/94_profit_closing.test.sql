@@ -152,6 +152,8 @@ select is(public.run_depreciation('00000000-0000-0000-0000-0000000000b1', pg_tem
 select is(pg_temp.net('6100'), 100000::bigint, '6: a twelfth of the cost');
 select is(pg_temp.net('1590'), -100000::bigint, '6: into accumulated depreciation');
 select is((select book_value from public.fixed_asset_register where id = pg_temp.id('a1')), 1100000::bigint, '6: book value');
+select lives_ok($$select * from public.fixed_asset_register$$, '6: every column of the register is readable by a normal user');
+select is((select monthly_depreciation from public.fixed_asset_register where id = pg_temp.id('a1')), 100000::bigint, '6: the monthly amount is shown');
 select throws_like($$select public.run_depreciation(gen_random_uuid(), pg_temp.m(1))$$, 'depreciation_exists%', '6: a month runs once');
 select throws_like($$select public.set_asset_useful_life(pg_temp.id('a1'), 6, pg_temp.m(1))$$, 'depreciation_started%', '6: the life is fixed once depreciation was posted');
 select is((select (net_profit) from public.profit_summary where period_month = pg_temp.m(1)), -100000::bigint, '6: depreciation lowers that month profit');

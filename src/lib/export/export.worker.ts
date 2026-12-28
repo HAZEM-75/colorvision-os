@@ -1,6 +1,12 @@
 /// <reference lib="webworker" />
 import ExcelJS from 'exceljs';
-import { safeSheetName, toCell, type ExportColumn, type Row } from './pure';
+import {
+  safeSheetName,
+  toArrayBuffer,
+  toCell,
+  type ExportColumn,
+  type Row,
+} from './pure';
 
 export type SheetImage = {
   row: number; // 1-based sheet row, header is row 1
@@ -80,7 +86,8 @@ self.onmessage = async (e: MessageEvent<WorkerIn>) => {
       }
     }
     post({ type: 'progress', done: total, total });
-    const buf = (await wb.xlsx.writeBuffer()) as ArrayBuffer;
+    // In a browser ExcelJS returns a Uint8Array view, not an ArrayBuffer: only an ArrayBuffer can be transferred.
+    const buf = toArrayBuffer(await wb.xlsx.writeBuffer());
     post({ type: 'done', buffer: buf }, [buf]);
   } catch (err) {
     post({

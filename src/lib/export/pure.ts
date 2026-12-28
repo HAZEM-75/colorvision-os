@@ -105,3 +105,12 @@ export function safeSheetName(name: string): string {
 /** Image caps for the project report (editable constants). */
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 export const MAX_IMAGES = 50;
+
+/** A standalone ArrayBuffer holding exactly the bytes of what ExcelJS wrote (an ArrayBuffer, or a Uint8Array view of a larger one). */
+export function toArrayBuffer(out: ArrayBuffer | Uint8Array): ArrayBuffer {
+  if (out instanceof ArrayBuffer) return out;
+  return out.buffer.slice(
+    out.byteOffset,
+    out.byteOffset + out.byteLength,
+  ) as ArrayBuffer;
+}

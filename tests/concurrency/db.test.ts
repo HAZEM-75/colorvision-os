@@ -186,6 +186,10 @@ describe('closing a period while posting', () => {
         await closer.query('commit');
       };
       await Promise.all([...posters.map(runPoster), runCloser()]);
+      // Release the 26 connections of this round: the local server allows about 100 for all services and tests together.
+      await Promise.all(
+        [...posters, closer].map((c) => c.end().catch(() => undefined)),
+      );
 
       const { rows } = await admin.query(
         `select count(*)::int as total,

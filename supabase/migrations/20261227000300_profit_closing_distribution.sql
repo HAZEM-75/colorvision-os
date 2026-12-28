@@ -388,7 +388,7 @@ grant select on public.fixed_assets, public.depreciation_runs, public.asset_depr
 create view public.fixed_asset_register with (security_invoker = true) as
 select a.*, coalesce(d.accumulated, 0)::bigint as accumulated_depreciation, (a.cost - coalesce(d.accumulated, 0))::bigint as book_value,
   case when a.useful_life_months is null then null
-    else private.ratio(a.cost - a.salvage_value, 1, a.useful_life_months) end as monthly_depreciation
+    else round((a.cost - a.salvage_value)::numeric / a.useful_life_months)::bigint end as monthly_depreciation -- no private function: the view runs as the caller
 from public.fixed_assets a
 left join lateral (select sum(x.amount) as accumulated from public.asset_depreciation x where x.asset_id = a.id and not x.reversed) d on true;
 grant select on public.fixed_asset_register to authenticated;
