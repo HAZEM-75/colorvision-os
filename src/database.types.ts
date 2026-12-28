@@ -65,6 +65,38 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"asset_depreciation": {
+                  Row: {
+                    "amount": number,"asset_id": string,"id": string,"period_month": string,"reversed": boolean,"run_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"asset_id": string,"id"?: string,"period_month": string,"reversed"?: boolean,"run_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"asset_id"?: string,"id"?: string,"period_month"?: string,"reversed"?: boolean,"run_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "asset_depreciation_asset_id_fkey"
+      columns: ["asset_id"]
+isOneToOne: false
+      referencedRelation: "fixed_asset_register"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "asset_depreciation_asset_id_fkey"
+      columns: ["asset_id"]
+isOneToOne: false
+      referencedRelation: "fixed_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "asset_depreciation_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "depreciation_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action": string,"actor_id": string | null,"changes": NonNullable<Json>,"created_at": string,"entity": string,"entity_id": string | null,"id": number,"reason": string | null
@@ -447,6 +479,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"depreciation_runs": {
+                  Row: {
+                    "created_at": string,"entry_id": string,"id": string,"period_month": string,"request_id": string,"reversed": boolean,"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"entry_id": string,"id"?: string,"period_month": string,"request_id": string,"reversed"?: boolean,"total": number
+                  }
+                  Update: {
+                    "created_at"?: string,"entry_id"?: string,"id"?: string,"period_month"?: string,"request_id"?: string,"reversed"?: boolean,"total"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "depreciation_runs_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "depreciation_runs_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "party_statement"
+      referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "depreciation_runs_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "profit_lines"
+      referencedColumns: ["entry_id"]
+    }
+                  ]
                 },"design_versions": {
                   Row: {
                     "answer_note": string | null,"answered_at": string | null,"approval_id": string | null,"checksum": string | null,"client_answer": string | null,"created_at": string,"created_by": string | null,"external_link": string | null,"id": string,"note": string | null,"preview_file_id": string | null,"sent_at": string | null,"sent_by": string | null,"version_no": number,"work_item_id": string
@@ -519,6 +583,94 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_items_list"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"distribution_shares": {
+                  Row: {
+                    "amount": number,"distribution_id": string,"id": string,"partner_id": string,"share_version_id": string,"shares": number,"total_shares": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"distribution_id": string,"id"?: string,"partner_id": string,"share_version_id": string,"shares": number,"total_shares": number
+                  }
+                  Update: {
+                    "amount"?: number,"distribution_id"?: string,"id"?: string,"partner_id"?: string,"share_version_id"?: string,"shares"?: number,"total_shares"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "distribution_shares_distribution_id_fkey"
+      columns: ["distribution_id"]
+isOneToOne: false
+      referencedRelation: "distributions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "distribution_shares_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: false
+      referencedRelation: "partner_figures"
+      referencedColumns: ["partner_id"]
+    },{
+      foreignKeyName: "distribution_shares_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: false
+      referencedRelation: "partners"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "distribution_shares_share_version_id_fkey"
+      columns: ["share_version_id"]
+isOneToOne: false
+      referencedRelation: "partner_share_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"distributions": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"distributable": number,"distribution_number": string,"entry_id": string | null,"id": string,"net_profit": number,"period_month": string,"request_id": string,"retention_amount": number,"retention_percent": number,"reversal_entry_id": string | null,"reversal_reason": string | null,"state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"distributable": number,"distribution_number": string,"entry_id"?: string | null,"id"?: string,"net_profit": number,"period_month": string,"request_id": string,"retention_amount": number,"retention_percent": number,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"state"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"distributable"?: number,"distribution_number"?: string,"entry_id"?: string | null,"id"?: string,"net_profit"?: number,"period_month"?: string,"request_id"?: string,"retention_amount"?: number,"retention_percent"?: number,"reversal_entry_id"?: string | null,"reversal_reason"?: string | null,"state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "distributions_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "distributions_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "party_statement"
+      referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "distributions_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "profit_lines"
+      referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "distributions_reversal_entry_id_fkey"
+      columns: ["reversal_entry_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "distributions_reversal_entry_id_fkey"
+      columns: ["reversal_entry_id"]
+isOneToOne: false
+      referencedRelation: "party_statement"
+      referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "distributions_reversal_entry_id_fkey"
+      columns: ["reversal_entry_id"]
+isOneToOne: false
+      referencedRelation: "profit_lines"
+      referencedColumns: ["entry_id"]
     }
                   ]
                 },"division_rules": {
@@ -600,6 +752,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"fixed_assets": {
+                  Row: {
+                    "acquired_on": string,"asset_number": string,"cost": number,"created_at": string,"first_depreciation_month": string | null,"id": string,"name": string,"notes": string | null,"salvage_value": number,"state": string,"useful_life_months": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acquired_on": string,"asset_number": string,"cost": number,"created_at"?: string,"first_depreciation_month"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"salvage_value"?: number,"state"?: string,"useful_life_months"?: number | null
+                  }
+                  Update: {
+                    "acquired_on"?: string,"asset_number"?: string,"cost"?: number,"created_at"?: string,"first_depreciation_month"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"salvage_value"?: number,"state"?: string,"useful_life_months"?: number | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"job_template_cost_lines": {
                   Row: {
@@ -703,6 +869,12 @@ isOneToOne: true
 isOneToOne: true
       referencedRelation: "party_statement"
       referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "journal_entries_reverses_entry_id_fkey"
+      columns: ["reverses_entry_id"]
+isOneToOne: true
+      referencedRelation: "profit_lines"
+      referencedColumns: ["entry_id"]
     }
                   ]
                 },"journal_lines": {
@@ -790,11 +962,23 @@ isOneToOne: false
       referencedRelation: "party_statement"
       referencedColumns: ["entry_id"]
     },{
+      foreignKeyName: "journal_lines_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "profit_lines"
+      referencedColumns: ["entry_id"]
+    },{
       foreignKeyName: "journal_lines_expense_category_id_fkey"
       columns: ["expense_category_id"]
 isOneToOne: false
       referencedRelation: "expense_categories"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "journal_lines_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: false
+      referencedRelation: "partner_figures"
+      referencedColumns: ["partner_id"]
     },{
       foreignKeyName: "journal_lines_partner_id_fkey"
       columns: ["partner_id"]
@@ -1127,6 +1311,12 @@ isOneToOne: false
       foreignKeyName: "money_documents_partner_id_fkey"
       columns: ["partner_id"]
 isOneToOne: false
+      referencedRelation: "partner_figures"
+      referencedColumns: ["partner_id"]
+    },{
+      foreignKeyName: "money_documents_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: false
       referencedRelation: "partners"
       referencedColumns: ["id"]
     },{
@@ -1244,6 +1434,12 @@ isOneToOne: false
       referencedRelation: "party_statement"
       referencedColumns: ["entry_id"]
     },{
+      foreignKeyName: "opening_balances_entry_id_fkey"
+      columns: ["entry_id"]
+isOneToOne: false
+      referencedRelation: "profit_lines"
+      referencedColumns: ["entry_id"]
+    },{
       foreignKeyName: "opening_balances_reversed_by_fkey"
       columns: ["reversed_by"]
 isOneToOne: false
@@ -1270,6 +1466,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "partner_share_versions_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: false
+      referencedRelation: "partner_figures"
+      referencedColumns: ["partner_id"]
+    },{
       foreignKeyName: "partner_share_versions_partner_id_fkey"
       columns: ["partner_id"]
 isOneToOne: false
@@ -2732,6 +2934,14 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"fixed_asset_register": {
+                  Row: {
+                    "accumulated_depreciation": number,"acquired_on": string,"asset_number": string,"book_value": number | null,"cost": number,"created_at": string,"first_depreciation_month": string | null,"id": string,"monthly_depreciation": number | null,"name": string,"notes": string | null,"salvage_value": number,"state": string,"useful_life_months": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
                 },"material_recent_prices": {
                   Row: {
                     "change_percent": number | null,"doc_number": string,"material_id": string,"movement_date": string,"previous_price": number | null,"recency": number | null,"seq": number,"supplier_id": string | null,"supplier_name": string | null,"unit_price": number | null
@@ -2916,6 +3126,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"partner_figures": {
+                  Row: {
+                    "available_cash": number | null,"balance": number,"company_cash": number,"entitlement": number,"is_active": boolean,"name": string,"partner_id": string,"sort_order": number,"withdrawals": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "available_cash"?: never,"balance"?: never,"company_cash"?: never,"entitlement"?: never,"is_active"?: boolean | null,"name"?: string | null,"partner_id"?: string | null,"sort_order"?: number | null,"withdrawals"?: never
+                         }
+                        Update: {
+                           "available_cash"?: never,"balance"?: never,"company_cash"?: never,"entitlement"?: never,"is_active"?: boolean | null,"name"?: string | null,"partner_id"?: string | null,"sort_order"?: number | null,"withdrawals"?: never
+                         }
+                        Relationships: [
+                    
+                  ]
                 },"party_aging": {
                   Row: {
                     "cheques": number | null,"d0_30": number,"d31_60": number,"d61_90": number,"d90_plus": number,"oldest_days": number | null,"on_account": number | null,"party_id": string | null,"party_name": string | null,"party_number": string | null,"party_type": string | null,"retention": number | null,"total": number
@@ -2942,6 +3166,74 @@ isOneToOne: true
 isOneToOne: true
       referencedRelation: "party_statement"
       referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "journal_entries_reverses_entry_id_fkey"
+      columns: ["reverses_entry_id"]
+isOneToOne: true
+      referencedRelation: "profit_lines"
+      referencedColumns: ["entry_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_accounting"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_finance_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_open_balances"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_production_state"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project_profitability"
+      referencedColumns: ["project_id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "journal_lines_project_fk"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects_list"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profit_lines": {
+                  Row: {
+                    "account_code": string,"amount": number | null,"description": string | null,"entry_date": string,"entry_id": string,"entry_number": string,"memo": string | null,"period_month": string,"project_id": string | null,"relates_to_month": string | null,"source_type": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "journal_lines_account_code_fkey"
+      columns: ["account_code"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "journal_lines_account_code_fkey"
+      columns: ["account_code"]
+isOneToOne: false
+      referencedRelation: "trial_balance"
+      referencedColumns: ["code"]
     },{
       foreignKeyName: "journal_lines_project_fk"
       columns: ["project_id"]
@@ -3544,6 +3836,11 @@ isOneToOne: false
 "close_supplier_claim":
 { Args: { "p_claim_id": string,"p_note": string,"p_state": string }; Returns: undefined
                            },
+"closing_checklist":
+{ Args: { "p_month": string }; Returns: {
+              "amount": number,"code": string,"items": number
+            }[]
+                           },
 "confirm_delivery":
 { Args: { "p_delivered_on"?: string,"p_lines": Json,"p_note"?: string,"p_project_id": string,"p_proof_file_id"?: string,"p_recipient": string,"p_request_id": string }; Returns: string
                            },
@@ -3553,6 +3850,9 @@ isOneToOne: false
 "convert_quotation_to_project":
 { Args: { "p_quotation_id": string }; Returns: string
                            },
+"correct_partner_share":
+{ Args: { "p_effective_from": string,"p_partner_id": string,"p_reason": string,"p_shares": number }; Returns: string
+                           },
 "create_change_order":
 { Args: { "p_description": string,"p_lines": Json,"p_project_id": string }; Returns: string
                            },
@@ -3561,6 +3861,9 @@ isOneToOne: false
                            },
 "create_contractor_agreement":
 { Args: { "p_agreed_price": number,"p_contractor_id": string,"p_project_id": string,"p_request_id": string,"p_retention_percent"?: number,"p_scope": string }; Returns: string
+                           },
+"create_fixed_asset":
+{ Args: { "p_acquired_on": string,"p_cost": number,"p_name": string,"p_notes"?: string }; Returns: string
                            },
 "create_job_template":
 { Args: { "p_description"?: string,"p_division"?: string,"p_items": Json,"p_name": string }; Returns: string
@@ -3587,6 +3890,9 @@ isOneToOne: false
                            },
 "expire_quotation":
 { Args: { "p_quotation_id": string }; Returns: undefined
+                           },
+"finalise_distribution":
+{ Args: { "p_month": string,"p_request_id": string }; Returns: string
                            },
 "find_client_duplicates":
 { Args: { "p_rows": Json }; Returns: {
@@ -3714,6 +4020,12 @@ isOneToOne: false
 "reverse_delivery":
 { Args: { "p_delivery_id": string,"p_reason": string,"p_request_id": string }; Returns: undefined
                            },
+"reverse_depreciation":
+{ Args: { "p_reason": string,"p_request_id": string,"p_run_id": string }; Returns: string
+                           },
+"reverse_distribution":
+{ Args: { "p_distribution_id": string,"p_reason": string,"p_request_id": string }; Returns: string
+                           },
 "reverse_journal_entry":
 { Args: { "p_entry_id": string,"p_reason": string,"p_request_id": string }; Returns: string
                            },
@@ -3725,6 +4037,9 @@ isOneToOne: false
                            },
 "review_qc":
 { Args: { "p_cycle_id": string,"p_decision": string,"p_reason"?: string }; Returns: undefined
+                           },
+"run_depreciation":
+{ Args: { "p_month": string,"p_request_id": string }; Returns: string
                            },
 "save_quotation_draft":
 { Args: { "p_assigned_to"?: string,"p_client_id": string,"p_client_notes"?: string,"p_description"?: string,"p_designer_id"?: string,"p_discount_fixed"?: number,"p_discount_percent"?: number,"p_division": string,"p_expected_updated_at": string,"p_internal_notes"?: string,"p_lines": Json,"p_quotation_id": string,"p_request_date": string,"p_title": string,"p_valid_until"?: string }; Returns: undefined
@@ -3802,6 +4117,9 @@ isOneToOne: false
       } },
 "send_quotation":
 { Args: { "p_quotation_id": string,"p_warning_reason"?: string }; Returns: undefined
+                           },
+"set_asset_useful_life":
+{ Args: { "p_asset_id": string,"p_first_month": string,"p_months": number,"p_salvage_value"?: number }; Returns: undefined
                            },
 "set_company_profile":
 { Args: { "p_address"?: string,"p_bank_details"?: string,"p_email"?: string,"p_logo_file_id"?: string,"p_name"?: string,"p_phone"?: string,"p_registration_no"?: string,"p_tax_no"?: string,"p_terms"?: string }; Returns: undefined
